@@ -1,7 +1,8 @@
 package cl.negociospyme.probaby.service
 
 import cl.negociospyme.probaby.tr
-import cl.negociospyme.probaby.trf\1android.Manifest
+import cl.negociospyme.probaby.trf
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel

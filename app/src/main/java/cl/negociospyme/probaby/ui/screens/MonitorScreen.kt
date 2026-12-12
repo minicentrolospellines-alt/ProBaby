@@ -1,7 +1,8 @@
 package cl.negociospyme.probaby.ui.screens
 
 import cl.negociospyme.probaby.tr
-import cl.negociospyme.probaby.trf\1android.Manifest
+import cl.negociospyme.probaby.trf
+import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
 import android.os.Build

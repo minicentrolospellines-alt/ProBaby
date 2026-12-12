@@ -1,7 +1,8 @@
 package cl.negociospyme.probaby.ui.screens
 
 import cl.negociospyme.probaby.tr
-import cl.negociospyme.probaby.trf\1android.app.Activity
+import cl.negociospyme.probaby.trf
+import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background

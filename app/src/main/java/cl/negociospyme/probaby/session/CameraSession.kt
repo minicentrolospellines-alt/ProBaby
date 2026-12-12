@@ -1,7 +1,8 @@
 package cl.negociospyme.probaby.session
 
 import cl.negociospyme.probaby.tr
-import cl.negociospyme.probaby.trf\1android.content.Context
+import cl.negociospyme.probaby.trf
+import android.content.Context
 import android.net.Uri
 import cl.negociospyme.core.detect.SoundAnalyzer
 import cl.negociospyme.core.rtc.CameraStreamer

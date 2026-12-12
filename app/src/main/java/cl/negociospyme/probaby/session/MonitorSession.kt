@@ -1,7 +1,8 @@
 package cl.negociospyme.probaby.session
 
 import cl.negociospyme.probaby.tr
-import cl.negociospyme.probaby.trf\1android.content.ContentValues
+import cl.negociospyme.probaby.trf
+import android.content.ContentValues
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
