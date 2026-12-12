@@ -295,6 +295,7 @@ object CameraSession {
                     "sdp", "ice" -> streamer?.handleSignal(id, m)
                     "cmd" -> command(id, m)
                     "uid" -> m.optString("uid").takeIf { it.isNotBlank() }?.let { registerUid(id, it) }
+                    "plan" -> m.optLong("until").let { u -> if (u > prefs.familyUntil) { prefs.familyUntil = u; pushState() } }
                     "bye" -> break
                 }
             }
@@ -396,6 +397,7 @@ object CameraSession {
             .put("vol", synth.volume.toDouble())
             .put("parents", clients.size)
             .put("lowPower", u.lowPower)
+            .put("familyUntil", prefs.familyUntil)
     }
 
     private fun sendState(ch: MsgChannel) = runCatching { ch.send(stateJson()) }

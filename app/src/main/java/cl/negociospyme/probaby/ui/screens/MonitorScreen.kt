@@ -127,10 +127,17 @@ fun MonitorScreen(
     val ui by MonitorSession.ui.collectAsState()
     var tab by remember { mutableStateOf(Tab.HOME) }
     var fullscreen by remember { mutableStateOf(false) }
+    var showPlans by remember { mutableStateOf(false) }
+    val plan by cl.negociospyme.probaby.billing.Plans.state.collectAsState()
+    // Nunca se corta una vigilancia que ya estaba en curso al abrir la pantalla.
+    val alreadyWatching = remember { MonitorSession.ui.value.running }
 
     val notifPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    LaunchedEffect(plan.entitled) {
+        cl.negociospyme.probaby.billing.Plans.init(ctx)
+        if (plan.entitled || alreadyWatching) MonitorService.start(ctx)
+    }
     LaunchedEffect(Unit) {
-        MonitorService.start(ctx)
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -143,6 +150,15 @@ fun MonitorScreen(
         }
     }
 
+    if (!plan.entitled && !alreadyWatching) {
+        PaywallScreen(onBack = null, onChangeRole = onChangeRole)
+        return
+    }
+    if (showPlans) {
+        BackHandler { showPlans = false }
+        PaywallScreen(onBack = { showPlans = false }, onChangeRole = onChangeRole)
+        return
+    }
     if (fullscreen) {
         BackHandler { fullscreen = false }
         FullscreenVideo(ui) { fullscreen = false }
@@ -156,11 +172,11 @@ fun MonitorScreen(
                 androidx.compose.runtime.CompositionLocalProvider(LocalTabBack provides { tab = Tab.HOME }) {
                 Crossfade(tab, label = "tab") { t ->
                     when (t) {
-                        Tab.HOME -> HomeTab(ui, onFullscreen = { fullscreen = true }, onSounds = { tab = Tab.SOUNDS })
+                        Tab.HOME -> HomeTab(ui, onFullscreen = { fullscreen = true }, onSounds = { tab = Tab.SOUNDS }, onPlans = { showPlans = true })
                         Tab.ACTIVITY -> ActivityTab()
                         Tab.SOUNDS -> SoundsTab(ui)
                         Tab.FAMILY -> FamilyTab(ui, onAddCamera)
-                        Tab.SETTINGS -> SettingsTab(onThemeChanged, onNightChanged, onChangeRole)
+                        Tab.SETTINGS -> SettingsTab(onThemeChanged, onNightChanged, onChangeRole, onPlans = { showPlans = true })
                     }
                 }
                 }
@@ -226,7 +242,7 @@ fun LinkPill(link: Link) {
 private val mainHandler = Handler(Looper.getMainLooper())
 
 @Composable
-private fun HomeTab(ui: MonitorUi, onFullscreen: () -> Unit, onSounds: () -> Unit) {
+private fun HomeTab(ui: MonitorUi, onFullscreen: () -> Unit, onSounds: () -> Unit, onPlans: () -> Unit) {
     val ctx = LocalContext.current
     val look = LocalLook.current
     val prefs = ProBabyApp.instance.prefs
@@ -265,6 +281,7 @@ private fun HomeTab(ui: MonitorUi, onFullscreen: () -> Unit, onSounds: () -> Uni
             }
         }
         Spacer(Modifier.height(14.dp))
+        TrialBanner(onPlans)
 
         AnimatedVisibility(ui.banner != null, enter = slideInVertically() + fadeIn(), exit = slideOutVertically() + fadeOut()) {
             SoftCard(Modifier.fillMaxWidth().widthIn(max = 640.dp).padding(bottom = 12.dp), padding = 12.dp) {

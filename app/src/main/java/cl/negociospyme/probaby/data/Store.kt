@@ -108,6 +108,20 @@ class Prefs(context: Context) {
         get() = sp.getString("active_camera", null)
         set(v) = sp.edit().putString("active_camera", v).apply()
 
+    // ---- Plan ----
+    var trialStart: Long
+        get() = sp.getLong("trial_start", 0L)
+        set(v) = sp.edit().putLong("trial_start", v).apply()
+    var subCacheUntil: Long
+        get() = sp.getLong("sub_until", 0L)
+        set(v) = sp.edit().putLong("sub_until", v).apply()
+    var familyUntil: Long
+        get() = sp.getLong("family_until", 0L)
+        set(v) = sp.edit().putLong("family_until", v).apply()
+    var lifetime: Boolean
+        get() = sp.getBoolean("lifetime", false)
+        set(v) = sp.edit().putBoolean("lifetime", v).apply()
+
     var disclaimerAccepted: Boolean
         get() = sp.getBoolean("disclaimer", false)
         set(v) = sp.edit().putBoolean("disclaimer", v).apply()
@@ -162,7 +176,8 @@ class Prefs(context: Context) {
     }
 
     fun wipeAll() {
-        sp.edit().clear().commit()
+        val trial = trialStart
+        sp.edit().clear().putLong("trial_start", trial).commit()
         Vault.wipe()
     }
 }

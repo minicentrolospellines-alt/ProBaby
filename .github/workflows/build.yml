@@ -62,7 +62,7 @@ jobs:
           cp app/build/outputs/apk/debug/*.apk /tmp/out/ProBaby-debug.apk 2>/dev/null || true
           cp app/build/outputs/apk/release/*.apk /tmp/out/ProBaby-release.apk 2>/dev/null || true
           cp app/build/outputs/bundle/release/*.aab /tmp/out/ProBaby-release.aab 2>/dev/null || true
-          echo "run=${{ github.run_number }} sha=${{ github.sha }} outcome=${{ steps.build.outcome }}" > /tmp/out/status.txt
+          echo "run=${{ github.run_number }} sha=${{ github.sha }} outcome=${{ steps.build.outcome }} releasekey=${{ env.PROBABY_KEYSTORE != '' }}" > /tmp/out/status.txt
           cd /tmp/out
           git init -q -b builds
           git config user.name "probaby-ci"

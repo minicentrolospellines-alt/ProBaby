@@ -17,6 +17,7 @@ class ProBabyApp : Application() {
         prefs = Prefs(this)
         events = EventStore(this)
         Alerts.createChannels(this)
+        if (prefs.role == "monitor") cl.negociospyme.probaby.billing.Plans.init(this)
     }
 
     companion object {

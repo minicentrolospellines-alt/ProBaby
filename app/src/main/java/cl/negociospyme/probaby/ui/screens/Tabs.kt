@@ -60,6 +60,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -401,7 +402,7 @@ fun FamilyTab(ui: MonitorUi, onAddCamera: () -> Unit) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SettingsTab(onThemeChanged: (String) -> Unit, onNightChanged: (String) -> Unit, onChangeRole: () -> Unit) {
+fun SettingsTab(onThemeChanged: (String) -> Unit, onNightChanged: (String) -> Unit, onChangeRole: () -> Unit, onPlans: () -> Unit) {
     val look = LocalLook.current
     val ctx = LocalContext.current
     val prefs = ProBabyApp.instance.prefs
@@ -487,14 +488,23 @@ fun SettingsTab(onThemeChanged: (String) -> Unit, onNightChanged: (String) -> Un
         }
 
         SectionTitle("Plan")
+        val plan by cl.negociospyme.probaby.billing.Plans.state.collectAsState()
         SoftCard(Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Lock, null, tint = look.accent)
                 Spacer(Modifier.width(8.dp))
-                Text("ProBaby Gratis · versión de prueba", style = MaterialTheme.typography.titleSmall, color = look.text)
+                Text(
+                    when (plan.access) {
+                        cl.negociospyme.probaby.billing.Access.TRIAL -> "Prueba gratis · quedan ${plan.trialDaysLeft} días"
+                        cl.negociospyme.probaby.billing.Access.SUBSCRIBED -> "ProBaby Premium · activo"
+                        cl.negociospyme.probaby.billing.Access.LIFETIME -> "ProBaby para siempre"
+                        cl.negociospyme.probaby.billing.Access.FAMILY -> "Premium compartido por tu familia"
+                        cl.negociospyme.probaby.billing.Access.EXPIRED -> "Prueba terminada"
+                    },
+                    style = MaterialTheme.typography.titleSmall, color = look.text,
+                )
             }
-            Text("Durante la etapa de prueba todos los temas están disponibles. La conexión por datos móviles y los planes Premium llegarán en una próxima versión.",
-                style = MaterialTheme.typography.bodySmall, color = look.textSoft, modifier = Modifier.padding(top = 6.dp))
+            TextButton(onPlans) { Text("Ver planes") }
         }
 
         SectionTitle("Privacidad y seguridad")

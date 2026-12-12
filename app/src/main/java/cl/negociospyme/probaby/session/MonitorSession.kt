@@ -138,6 +138,9 @@ object MonitorSession {
             channel = ch
             _ui.update { it.copy(remote = ch.isRemote) }
             onConnected()
+            cl.negociospyme.probaby.billing.Plans.ownPremiumUntil().takeIf { it > 0 }?.let { u ->
+                io.execute { runCatching { ch.send(JSONObject().put("t", "plan").put("until", u)) } }
+            }
             if (!ch.isRemote) Remote.uid()?.let { uid -> io.execute { runCatching { ch.send(JSONObject().put("t", "uid").put("uid", uid)) } } }
             session(ch)
             channel = null
@@ -265,6 +268,7 @@ object MonitorSession {
                 lowPower = m.optBoolean("lowPower"),
             )
         }
+        cl.negociospyme.probaby.billing.Plans.onFamilyPremium(m.optLong("familyUntil"))
         val baby = m.optString("baby")
         if (baby.isNotBlank() && prefs.babyName.isBlank()) prefs.babyName = baby
     }
