@@ -36,7 +36,7 @@ import androidx.compose.material.icons.rounded.BatteryAlert
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.CameraAlt
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.DirectionsRun
+import androidx.compose.material.icons.automirrored.rounded.DirectionsRun
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.SentimentVeryDissatisfied
@@ -130,7 +130,7 @@ private fun fmtDuration(ms: Long): String {
 
 private fun EventType.icon(): ImageVector = when (this) {
     EventType.CRY -> Icons.Rounded.SentimentVeryDissatisfied
-    EventType.MOTION -> Icons.Rounded.DirectionsRun
+    EventType.MOTION -> Icons.AutoMirrored.Rounded.DirectionsRun
     EventType.LOW_BATTERY -> Icons.Rounded.BatteryAlert
     EventType.DISCONNECTED -> Icons.Rounded.WifiOff
     EventType.RECONNECTED -> Icons.Rounded.Wifi
@@ -176,7 +176,7 @@ fun ActivityTab() {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             StatCard("Sueño", fmtDuration(sleptMs), Icons.Rounded.Bedtime, Pastel.LavandaDeep, Modifier.weight(1f))
             StatCard("Llantos", events.count { it.type == EventType.CRY }.toString(), Icons.Rounded.SentimentVeryDissatisfied, Pastel.Alerta, Modifier.weight(1f))
-            StatCard("Movimientos", events.count { it.type == EventType.MOTION }.toString(), Icons.Rounded.DirectionsRun, Pastel.Aviso, Modifier.weight(1f))
+            StatCard("Movimientos", events.count { it.type == EventType.MOTION }.toString(), Icons.AutoMirrored.Rounded.DirectionsRun, Pastel.Aviso, Modifier.weight(1f))
         }
         Spacer(Modifier.height(16.dp))
         SectionTitle("Línea de tiempo")

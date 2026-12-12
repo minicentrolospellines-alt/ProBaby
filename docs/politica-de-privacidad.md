@@ -1,0 +1,55 @@
+# Política de Privacidad – ProBaby – Monitor Inteligente
+
+**Responsable:** NegociosPyme (Chile) · Contacto: [completar correo de contacto]
+**Última actualización:** [completar fecha de publicación]
+
+ProBaby convierte dos teléfonos en un monitor para bebés. Esta política explica qué datos trata la aplicación y cómo los protege. Está redactada para la versión actual (conexión por WiFi local).
+
+## 1. Qué datos NO recopilamos
+
+- **No recibimos, transmitimos a nuestros servidores ni almacenamos imágenes, video o audio** de tu bebé ni de tu hogar. El video y el audio viajan **directamente** entre los teléfonos que tú vinculaste, dentro de tu red WiFi, cifrados (WebRTC con DTLS-SRTP).
+- No usamos publicidad ni herramientas de rastreo de terceros en esta versión.
+- No vendemos ni compartimos datos personales.
+
+## 2. Datos que se guardan solo en tus teléfonos
+
+| Dato | Dónde | Para qué |
+|---|---|---|
+| Nombre y foto del bebé (opcional) | Teléfono del padre/madre | Personalizar la app |
+| Lista de teléfonos vinculados y claves de acceso | Ambos teléfonos (cifradas con Android Keystore) | Permitir solo conexiones autorizadas |
+| Historial de eventos (llanto, movimiento, desconexión, sueño) | Teléfono del padre/madre y de la cámara, máximo 30 días | Mostrar la actividad |
+| Fotos que tomes desde el monitor | Galería del teléfono del padre/madre | Recuerdo personal |
+| Preferencias (tema, sensibilidad, alertas) | Cada teléfono | Configuración |
+
+Estos datos no salen de tus dispositivos. Se excluyen de las copias de seguridad en la nube de Android.
+
+## 3. Permisos que solicita la app
+
+- **Cámara y micrófono** (teléfono del bebé): para transmitir video y audio a los padres autorizados y detectar llanto y movimiento en el propio teléfono.
+- **Micrófono** (teléfono del padre/madre): solo mientras presionas “Hablar”.
+- **Notificaciones**: para alertas de llanto, movimiento, batería baja y desconexión.
+- **Red / WiFi**: para conectar los teléfonos entre sí en tu red local.
+- **Almacenamiento** (solo Android 9 o anterior): para guardar fotos en tu galería.
+
+## 4. Seguridad
+
+- Vinculación con código QR o código temporal de 6 dígitos, que caduca a los 5 minutos y cambia tras 5 intentos fallidos.
+- Intercambio de claves ECDH P-256 y cifrado AES-256-GCM en el canal de control; video y audio cifrados con DTLS-SRTP.
+- Cada teléfono autorizado recibe una clave propia, revocable en cualquier momento desde la cámara o desde la sección Familia.
+- Un máximo de 4 padres puede mirar a la vez.
+
+## 5. Menores de edad
+
+ProBaby está dirigida a madres, padres y cuidadores adultos. Las imágenes del bebé solo se muestran a los dispositivos que el adulto responsable autorizó y no se almacenan en servidores.
+
+## 6. Tus derechos y eliminación de datos
+
+Puedes borrar todos los datos de la app en **Ajustes › Borrar todos los datos de ProBaby**, o desinstalando la aplicación. Como no almacenamos tus datos en servidores, no existe una cuenta que eliminar en esta versión. Para consultas escribe a [completar correo].
+
+## 7. Cambios futuros
+
+Las próximas versiones podrán incluir conexión remota por internet, cuentas y suscripciones. Antes de activar esas funciones actualizaremos esta política y te informaremos dentro de la app. Las funciones remotas usarán servidores de retransmisión (TURN) solo para enrutar tráfico cifrado, sin acceso a su contenido.
+
+## 8. Aviso importante
+
+ProBaby es una herramienta complementaria de vigilancia. No es un dispositivo médico, no monitorea la respiración ni signos vitales y no reemplaza la supervisión de un adulto.

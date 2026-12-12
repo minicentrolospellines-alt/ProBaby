@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "cl.negociospyme.core"
-    compileSdk = 35
+    compileSdk = 36
     defaultConfig {
         minSdk = 24
         consumerProguardFiles("consumer-rules.pro")
@@ -19,6 +19,6 @@ android {
 
 dependencies {
     api("io.getstream:stream-webrtc-android:1.3.8")
-    api("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
-    implementation("androidx.core:core-ktx:1.15.0")
+    api("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    implementation("androidx.core:core-ktx:1.16.0")
 }

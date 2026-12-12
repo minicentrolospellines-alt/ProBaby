@@ -1,6 +1,8 @@
 package cl.negociospyme.probaby.service
 
 import android.Manifest
+import android.annotation.SuppressLint
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -87,7 +89,7 @@ object Alerts {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(openAppIntent(ctx))
             .build()
-        runCatching { NotificationManagerCompat.from(ctx).notify(nextId++, n) }
+        notify(ctx, nextId++, n)
     }
 
     fun connection(ctx: Context, title: String, text: String) {
@@ -102,7 +104,14 @@ object Alerts {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(openAppIntent(ctx))
             .build()
-        runCatching { NotificationManagerCompat.from(ctx).notify(ID_CONNECTION, n) }
+        notify(ctx, ID_CONNECTION, n)
+    }
+
+    /** Publica una notificación solo si el usuario concedió el permiso. */
+    @SuppressLint("MissingPermission")
+    fun notify(ctx: Context, id: Int, n: Notification) {
+        if (!canPost(ctx)) return
+        runCatching { NotificationManagerCompat.from(ctx).notify(id, n) }
     }
 
     fun cancelConnection(ctx: Context) = NotificationManagerCompat.from(ctx).cancel(ID_CONNECTION)

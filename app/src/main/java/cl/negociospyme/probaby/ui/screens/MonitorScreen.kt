@@ -53,8 +53,8 @@ import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Cameraswitch
 import androidx.compose.material.icons.rounded.HighQuality
-import androidx.compose.material.icons.rounded.VolumeOff
-import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material.icons.automirrored.rounded.VolumeOff
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -209,7 +209,7 @@ fun BabyAvatar(size: Int = 52) {
 }
 
 @Composable
-fun linkPill(link: Link) {
+fun LinkPill(link: Link) {
     when (link) {
         Link.STREAMING -> Pill("En vivo", Pastel.Ok, dot = true)
         Link.CONNECTED -> Pill("Conectando video…", Pastel.Aviso, dot = true)
@@ -252,7 +252,7 @@ private fun HomeTab(ui: MonitorUi, onFullscreen: () -> Unit, onSounds: () -> Uni
             Column(Modifier.weight(1f)) {
                 Text(prefs.babyName.ifBlank { "Mi bebé" }, style = MaterialTheme.typography.titleLarge, color = look.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    linkPill(ui.link)
+                    LinkPill(ui.link)
                     Spacer(Modifier.width(6.dp))
                     BatteryPill(ui.battery, ui.charging, prefs.lowBatteryAt)
                 }
@@ -308,7 +308,7 @@ private fun HomeTab(ui: MonitorUi, onFullscreen: () -> Unit, onSounds: () -> Uni
 
         // Controles principales
         Row(Modifier.fillMaxWidth().widthIn(max = 640.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-            RoundControl(if (ui.listening) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff, if (ui.listening) "Escuchando" else "Silencio",
+            RoundControl(if (ui.listening) Icons.AutoMirrored.Rounded.VolumeUp else Icons.AutoMirrored.Rounded.VolumeOff, if (ui.listening) "Escuchando" else "Silencio",
                 active = ui.listening) { MonitorSession.setListening(!ui.listening) }
             RoundControl(Icons.Rounded.Mic, if (ui.talking) "Hablando" else "Hablar", active = ui.talking, activeColor = Pastel.RosaDeep,
                 enabled = ui.link == Link.STREAMING) {
@@ -387,7 +387,7 @@ private fun FullscreenVideo(ui: MonitorUi, onExit: () -> Unit) {
     Box(Modifier.fillMaxSize().background(Color.Black).clickable(onClick = onExit)) {
         VideoView(video, Modifier.fillMaxSize())
         Row(Modifier.align(Alignment.TopStart).statusBarsPadding().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            linkPill(ui.link)
+            LinkPill(ui.link)
             Spacer(Modifier.width(8.dp))
             BatteryPill(ui.battery, ui.charging)
         }

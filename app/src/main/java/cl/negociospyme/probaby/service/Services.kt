@@ -62,10 +62,7 @@ class CameraService : KeepAliveService() {
         lifecycleScope.launch {
             CameraSession.ui.map { it.parents.size }.distinctUntilChanged().collectLatest { count ->
                 val text = if (count == 0) "Esperando a mamá o papá" else if (count == 1) "1 padre mirando" else "$count padres mirando"
-                runCatching {
-                    androidx.core.app.NotificationManagerCompat.from(this@CameraService)
-                        .notify(Alerts.ID_SERVICE, Alerts.serviceNotification(this@CameraService, "ProBaby está cuidando", text))
-                }
+                Alerts.notify(this@CameraService, Alerts.ID_SERVICE, Alerts.serviceNotification(this@CameraService, "ProBaby está cuidando", text))
             }
         }
         // Android no permite reabrir la cámara desde segundo plano: no se reinicia sola.
@@ -104,10 +101,7 @@ class MonitorService : KeepAliveService() {
                     Link.REVOKED -> "Este teléfono ya no está autorizado"
                     else -> "Conectando con la cámara…"
                 }
-                runCatching {
-                    androidx.core.app.NotificationManagerCompat.from(this@MonitorService)
-                        .notify(Alerts.ID_SERVICE, Alerts.serviceNotification(this@MonitorService, "Vigilando a $baby", text))
-                }
+                Alerts.notify(this@MonitorService, Alerts.ID_SERVICE, Alerts.serviceNotification(this@MonitorService, "Vigilando a $baby", text))
             }
         }
         return START_STICKY
