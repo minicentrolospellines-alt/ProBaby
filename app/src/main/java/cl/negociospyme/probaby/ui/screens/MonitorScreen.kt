@@ -152,6 +152,7 @@ fun MonitorScreen(
     BabyBackground {
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f)) {
+                androidx.compose.runtime.CompositionLocalProvider(LocalTabBack provides { tab = Tab.HOME }) {
                 Crossfade(tab, label = "tab") { t ->
                     when (t) {
                         Tab.HOME -> HomeTab(ui, onFullscreen = { fullscreen = true }, onSounds = { tab = Tab.SOUNDS })
@@ -160,6 +161,7 @@ fun MonitorScreen(
                         Tab.FAMILY -> FamilyTab(ui, onAddCamera)
                         Tab.SETTINGS -> SettingsTab(onThemeChanged, onNightChanged, onChangeRole)
                     }
+                }
                 }
             }
             BottomBar(tab) { tab = it }
@@ -387,6 +389,8 @@ private fun FullscreenVideo(ui: MonitorUi, onExit: () -> Unit) {
     Box(Modifier.fillMaxSize().background(Color.Black).clickable(onClick = onExit)) {
         VideoView(video, Modifier.fillMaxSize())
         Row(Modifier.align(Alignment.TopStart).statusBarsPadding().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            BackCircle(onExit, tint = Color.White, bg = Color.Black.copy(alpha = 0.4f))
+            Spacer(Modifier.width(10.dp))
             LinkPill(ui.link)
             Spacer(Modifier.width(8.dp))
             BatteryPill(ui.battery, ui.charging)
@@ -394,7 +398,7 @@ private fun FullscreenVideo(ui: MonitorUi, onExit: () -> Unit) {
         Box(Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(16.dp).clip(RoundedCornerShape(14.dp)).background(Color.Black.copy(alpha = 0.4f)).padding(8.dp)) {
             SoundMeter(ui.level, Modifier.size(100.dp, 30.dp))
         }
-        Text("Toca para salir", color = Color.White.copy(alpha = 0.5f), style = MaterialTheme.typography.bodySmall,
+        Text("Toca la imagen o la flecha para salir", color = Color.White.copy(alpha = 0.5f), style = MaterialTheme.typography.bodySmall,
             modifier = Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(20.dp))
     }
 }

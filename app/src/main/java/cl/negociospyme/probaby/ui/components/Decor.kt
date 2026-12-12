@@ -50,13 +50,14 @@ fun BabyBackground(modifier: Modifier = Modifier, dense: Boolean = false, conten
 private fun DrawScope.drawNightSky(items: List<Triple<Float, Float, Float>>, phase: Float) {
     val w = size.width; val h = size.height
     // Luna
-    val mc = Offset(w * 0.84f, h * 0.09f); val mr = w * 0.07f
-    drawCircle(Color(0xFFFFF1C7).copy(alpha = 0.12f), mr * 2.2f, mc)
-    drawCircle(Color(0xFFFFF1C7), mr, mc)
-    drawCircle(Color(0xFF151D3E), mr * 0.85f, Offset(mc.x + mr * 0.45f, mc.y - mr * 0.25f))
+    // Luna suave y discreta para no competir con el contenido.
+    val mc = Offset(w * 0.9f, h * 0.17f); val mr = w * 0.045f
+    drawCircle(Color(0xFFFFF1C7).copy(alpha = 0.05f), mr * 2f, mc)
+    drawCircle(Color(0xFFFFF1C7).copy(alpha = 0.3f), mr, mc)
+    drawCircle(Color(0xFF1A2249), mr * 0.85f, Offset(mc.x + mr * 0.45f, mc.y - mr * 0.25f))
     items.forEachIndexed { i, (x, y, z) ->
         val tw = 0.45f + 0.55f * ((sin(phase * 2 + i) + 1) / 2)
-        drawStar(Offset(x * w, y * h * 0.9f), w * (0.008f + z * 0.014f), Color(0xFFFFF1C7).copy(alpha = tw * 0.8f))
+        drawStar(Offset(x * w, y * h * 0.9f), w * (0.008f + z * 0.014f), Color(0xFFFFF1C7).copy(alpha = tw * 0.4f))
     }
 }
 

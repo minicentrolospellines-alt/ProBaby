@@ -31,6 +31,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.BatteryAlert
 import androidx.compose.material.icons.rounded.Bedtime
@@ -102,14 +103,30 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
+/** Acción de "volver" de las secciones (vuelve a Inicio). */
+val LocalTabBack = androidx.compose.runtime.staticCompositionLocalOf<() -> Unit> { {} }
+
+@Composable
+fun BackCircle(onClick: () -> Unit, tint: Color = LocalLook.current.text, bg: Color = LocalLook.current.card) {
+    Box(
+        Modifier.size(44.dp).clip(CircleShape).background(bg).clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Volver", tint = tint) }
+}
+
 @Composable
 private fun TabPage(title: String, content: @Composable () -> Unit) {
+    val back = LocalTabBack.current
     Column(
         Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(Modifier.fillMaxWidth().widthIn(max = 640.dp)) {
-            Text(title, style = MaterialTheme.typography.headlineSmall, color = LocalLook.current.text, modifier = Modifier.padding(bottom = 14.dp))
+            Row(Modifier.padding(bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                BackCircle(back)
+                Spacer(Modifier.width(12.dp))
+                Text(title, style = MaterialTheme.typography.headlineSmall, color = LocalLook.current.text)
+            }
             content()
             Spacer(Modifier.height(24.dp))
         }

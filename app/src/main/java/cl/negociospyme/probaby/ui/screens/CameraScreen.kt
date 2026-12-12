@@ -128,13 +128,13 @@ private fun CameraContent(onChangeRole: () -> Unit) {
 
     BabyBackground {
         when {
-            babyName.isBlank() || !prefs.disclaimerAccepted -> NameSetup(prefs.babyName) { name ->
+            babyName.isBlank() || !prefs.disclaimerAccepted -> NameSetup(prefs.babyName, onBack = onChangeRole) { name ->
                 prefs.babyName = name; prefs.disclaimerAccepted = true; babyName = name
                 launcher.launch(cameraPerms)
             }
-            !granted -> PermissionNeeded(askedOnce) { launcher.launch(cameraPerms) }
+            !granted -> PermissionNeeded(askedOnce, onBack = onChangeRole) { launcher.launch(cameraPerms) }
             !ui.running -> Stopped(ui.error, onStart = { CameraService.start(ctx) }, onChangeRole = onChangeRole)
-            else -> Running(ui, babyName)
+            else -> Running(ui, babyName, onChangeRole)
         }
         AnimatedVisibility(ui.running && ui.lowPower, enter = fadeIn(), exit = fadeOut()) {
             LowPowerOverlay(ui.parents.size) { CameraSession.setLowPower(false) }
@@ -147,14 +147,14 @@ private fun CameraContent(onChangeRole: () -> Unit) {
 }
 
 @Composable
-private fun NameSetup(initial: String, onDone: (String) -> Unit) {
+private fun NameSetup(initial: String, onBack: () -> Unit, onDone: (String) -> Unit) {
     val look = LocalLook.current
     var name by remember { mutableStateOf(initial) }
     Column(
         Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Spacer(Modifier.height(20.dp))
+        Row(Modifier.fillMaxWidth()) { BackCircle(onBack) }
         Bear(BearMood.HAPPY, size = 150.dp)
         Text("¿Cómo se llama tu bebé?", style = MaterialTheme.typography.headlineSmall, color = look.text, textAlign = TextAlign.Center)
         Spacer(Modifier.height(16.dp))
@@ -180,8 +180,9 @@ private fun NameSetup(initial: String, onDone: (String) -> Unit) {
 }
 
 @Composable
-private fun PermissionNeeded(asked: Boolean, onAsk: () -> Unit) {
+private fun PermissionNeeded(asked: Boolean, onBack: () -> Unit, onAsk: () -> Unit) {
     val look = LocalLook.current
+    Box(Modifier.fillMaxSize().statusBarsPadding().padding(20.dp)) { BackCircle(onBack) }
     Column(Modifier.fillMaxSize().padding(28.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
         Bear(BearMood.WORRIED, size = 140.dp)
         Text("Necesito la cámara y el micrófono", style = MaterialTheme.typography.titleLarge, color = look.text, textAlign = TextAlign.Center)
@@ -199,6 +200,7 @@ private fun PermissionNeeded(asked: Boolean, onAsk: () -> Unit) {
 @Composable
 private fun Stopped(error: String?, onStart: () -> Unit, onChangeRole: () -> Unit) {
     val look = LocalLook.current
+    Box(Modifier.fillMaxSize().statusBarsPadding().padding(20.dp)) { BackCircle(onChangeRole) }
     Column(Modifier.fillMaxSize().padding(28.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
         Bear(if (error != null) BearMood.WORRIED else BearMood.SLEEPING, size = 150.dp)
         Text(if (error != null) "Algo salió mal" else "La cámara está en pausa", style = MaterialTheme.typography.titleLarge, color = look.text)
@@ -211,15 +213,25 @@ private fun Stopped(error: String?, onStart: () -> Unit, onChangeRole: () -> Uni
 }
 
 @Composable
-private fun Running(ui: cl.negociospyme.probaby.session.CameraUi, babyName: String) {
+private fun Running(ui: cl.negociospyme.probaby.session.CameraUi, babyName: String, onChangeRole: () -> Unit) {
     val look = LocalLook.current
     val ctx = LocalContext.current
     var showFamily by remember { mutableStateOf(false) }
+    var confirmExit by remember { mutableStateOf(false) }
+    if (confirmExit) androidx.compose.material3.AlertDialog(
+        onDismissRequest = { confirmExit = false },
+        title = { Text("¿Salir de la cámara?") },
+        text = { Text("La transmisión se detendrá y los padres dejarán de ver y escuchar al bebé.") },
+        confirmButton = { TextButton({ confirmExit = false; onChangeRole() }) { Text("Salir", color = Pastel.Alerta) } },
+        dismissButton = { TextButton({ confirmExit = false }) { Text("Seguir transmitiendo") } },
+    )
     Column(
         Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(Modifier.fillMaxWidth().widthIn(max = 560.dp), verticalAlignment = Alignment.CenterVertically) {
+            BackCircle({ confirmExit = true })
+            Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text("Cámara de $babyName", style = MaterialTheme.typography.titleLarge, color = look.text)
                 Row(verticalAlignment = Alignment.CenterVertically) {

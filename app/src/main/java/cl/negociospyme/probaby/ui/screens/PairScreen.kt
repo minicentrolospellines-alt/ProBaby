@@ -111,7 +111,7 @@ fun PairScreen(onPaired: () -> Unit, onBack: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Row(Modifier.fillMaxWidth()) {
-                IconButton(onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Volver", tint = look.text) }
+                BackCircle(onBack)
             }
             Bear(when { busy -> BearMood.LISTENING; error != null -> BearMood.WORRIED; else -> BearMood.WAVING }, size = 140.dp)
             Text("Conectemos con la cámara", style = MaterialTheme.typography.headlineSmall, color = look.text, textAlign = TextAlign.Center)
