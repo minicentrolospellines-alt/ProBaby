@@ -31,7 +31,6 @@ import androidx.compose.material.icons.rounded.Battery3Bar
 import androidx.compose.material.icons.rounded.Battery1Bar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -224,7 +223,7 @@ fun QrImage(text: String, modifier: Modifier = Modifier, dark: Color = Pastel.Ti
         }
         b.asImageBitmap()
     }
-    Image(bmp, "Código QR de vinculación", modifier)
+    Image(bmp, cl.negociospyme.probaby.tr("Código QR de vinculación"), modifier)
 }
 
 @Composable

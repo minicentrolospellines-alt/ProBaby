@@ -108,6 +108,11 @@ class Prefs(context: Context) {
         get() = sp.getString("active_camera", null)
         set(v) = sp.edit().putString("active_camera", v).apply()
 
+    /** "auto", "es", "en" o "pt" */
+    var lang: String
+        get() = sp.getString("lang", "auto") ?: "auto"
+        set(v) = sp.edit().putString("lang", v).apply()
+
     // ---- Plan ----
     var trialStart: Long
         get() = sp.getLong("trial_start", 0L)

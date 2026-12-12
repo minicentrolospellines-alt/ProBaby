@@ -1,6 +1,7 @@
 package cl.negociospyme.probaby.session
 
-import android.content.Context
+import cl.negociospyme.probaby.tr
+import cl.negociospyme.probaby.trf\1android.content.Context
 import android.net.Uri
 import cl.negociospyme.core.detect.SoundAnalyzer
 import cl.negociospyme.core.rtc.CameraStreamer
@@ -99,7 +100,7 @@ object CameraSession {
         },
     )
 
-    val cameraName: String get() = prefs.babyName.ifBlank { "Bebé" }
+    val cameraName: String get() = prefs.babyName.ifBlank { tr("Bebé") }
 
     private val _remoteOn = MutableStateFlow(false)
     /** true cuando la cámara también acepta conexiones por internet. */
@@ -136,7 +137,7 @@ object CameraSession {
             runCatching { s.setQuality(VideoQuality.valueOf(prefs.quality)) }
             streamer = s
         } catch (e: Exception) {
-            _ui.update { it.copy(error = "No se pudo abrir la cámara: ${e.message}") }
+            _ui.update { it.copy(error = trf("No se pudo abrir la cámara: %s", e.message ?: "")) }
             stop()
             return
         }
@@ -145,7 +146,7 @@ object CameraSession {
         val ss = runCatching { ServerSocket().apply { reuseAddress = true; bind(InetSocketAddress(PORT)) } }
             .getOrElse { ServerSocket(0) }
         server = ss
-        advertiser = LanAdvertiser(appCtx).also { it.start(ss.localPort, prefs.deviceId, "Cámara de $cameraName") }
+        advertiser = LanAdvertiser(appCtx).also { it.start(ss.localPort, prefs.deviceId, trf("Cámara de %s", cameraName)) }
         _ui.update { it.copy(running = true, error = null, port = ss.localPort, ip = NetUtil.localIpv4(), quality = streamer?.quality ?: VideoQuality.MEDIUM) }
 
         sc.launch { acceptLoop(ss) }
@@ -189,7 +190,7 @@ object CameraSession {
         val qr = Uri.Builder().scheme("probaby").authority("pair")
             .appendQueryParameter("v", "1")
             .appendQueryParameter("id", prefs.deviceId)
-            .appendQueryParameter("n", "Cámara de $cameraName")
+            .appendQueryParameter("n", trf("Cámara de %s", cameraName))
             .appendQueryParameter("h", ip)
             .appendQueryParameter("p", port.toString())
             .appendQueryParameter("s", secret)
@@ -227,7 +228,7 @@ object CameraSession {
             val sock = runCatching { ss.accept() }.getOrNull() ?: break
             scope?.launch {
                 val ch = try {
-                    SecureChannel.accept(sock, prefs.deviceId, "Cámara de $cameraName", ::keyFor)
+                    SecureChannel.accept(sock, prefs.deviceId, trf("Cámara de %s", cameraName), ::keyFor)
                 } catch (e: Exception) {
                     if (e.message?.startsWith("bad_client_proof:pair") == true) onPairFailure()
                     runCatching { sock.close() }
@@ -254,7 +255,7 @@ object CameraSession {
             val name = ch.peerName.ifBlank { "Padre" }.take(30)
             prefs.saveParent(AuthorizedParent(ch.peerId, name, token, System.currentTimeMillis(), 0))
             ch.send(JSONObject().put("t", "paired").put("token", token).put("cid", prefs.deviceId)
-                .put("name", "Cámara de $cameraName").put("baby", cameraName))
+                .put("name", trf("Cámara de %s", cameraName)).put("baby", cameraName))
             // Espera la confirmación (trae el id de Firebase del padre para la conexión remota).
             val ok = runCatching { ch.receive() }.getOrNull()
             val uid = ok?.optString("uid").orEmpty()

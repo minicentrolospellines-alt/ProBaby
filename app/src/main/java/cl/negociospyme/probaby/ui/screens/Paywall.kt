@@ -1,6 +1,7 @@
 package cl.negociospyme.probaby.ui.screens
 
-import android.app.Activity
+import cl.negociospyme.probaby.tr
+import cl.negociospyme.probaby.trf\1android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -28,7 +29,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import cl.negociospyme.probaby.ui.components.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -84,7 +85,7 @@ fun PaywallScreen(onBack: (() -> Unit)?, onChangeRole: () -> Unit) {
             Text(
                 when (plan.access) {
                     Access.EXPIRED -> "Tu prueba gratis terminó"
-                    Access.TRIAL -> "Te quedan ${plan.trialDaysLeft} ${if (plan.trialDaysLeft == 1) "día" else "días"} de prueba"
+                    Access.TRIAL -> if (plan.trialDaysLeft == 1) tr("Te queda 1 día de prueba") else trf("Te quedan %s días de prueba", plan.trialDaysLeft)
                     else -> "¡Gracias por ser Premium!"
                 },
                 style = MaterialTheme.typography.headlineSmall, color = look.text, textAlign = TextAlign.Center,
@@ -169,7 +170,7 @@ fun TrialBanner(onPlans: () -> Unit) {
             .background(look.accent.copy(alpha = 0.22f)).clickable(onClick = onPlans).padding(14.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(if (plan.trialDaysLeft <= 1) "Tu prueba gratis termina hoy" else "Quedan ${plan.trialDaysLeft} días de prueba gratis",
+        Text(if (plan.trialDaysLeft <= 1) "Tu prueba gratis termina hoy" else trf("Quedan %s días de prueba gratis", plan.trialDaysLeft),
             color = look.text, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
         Text("Ver planes", color = look.primary.takeIf { !look.night } ?: Color.White, style = MaterialTheme.typography.labelLarge)
     }

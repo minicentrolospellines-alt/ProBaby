@@ -72,7 +72,7 @@ object Pairing {
                     SecureChannel.pairingKey(secret, cameraId), cameraId)
             } catch (e: SecureChannel.AuthException) {
                 runCatching { sock.close() }
-                throw PairError(if (e.message == "pairing_closed") "La cámara no está esperando vinculación. Toca \"Vincular un padre\" en el teléfono del bebé."
+                throw PairError(if (e.message == "pairing_closed") "La cámara no está esperando vinculación. Toca \"Vincular a mamá o papá\" en el teléfono del bebé."
                     else if (viaQr) "El código QR ya no es válido. Genera uno nuevo en la cámara." else "El código no es correcto o expiró.")
             } catch (e: Exception) {
                 runCatching { sock.close() }

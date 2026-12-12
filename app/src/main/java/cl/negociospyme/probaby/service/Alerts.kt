@@ -1,6 +1,7 @@
 package cl.negociospyme.probaby.service
 
-import android.Manifest
+import cl.negociospyme.probaby.tr
+import cl.negociospyme.probaby.trf\1android.Manifest
 import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
@@ -35,25 +36,25 @@ object Alerts {
             .setUsage(AudioAttributes.USAGE_ALARM)
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
         nm.createNotificationChannels(listOf(
-            NotificationChannel(CH_SERVICE, "Monitor activo", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "Indica que ProBaby está transmitiendo o vigilando"
+            NotificationChannel(CH_SERVICE, tr("Monitor activo"), NotificationManager.IMPORTANCE_LOW).apply {
+                description = tr("Indica que ProBaby está transmitiendo o vigilando")
                 setShowBadge(false)
             },
-            NotificationChannel(CH_ALERTS, "Llanto y movimiento", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "Avisos de posible llanto o movimiento del bebé"
+            NotificationChannel(CH_ALERTS, tr("Llanto y movimiento"), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = tr("Avisos de posible llanto o movimiento del bebé")
                 enableVibration(true)
                 vibrationPattern = longArrayOf(0, 400, 200, 400)
                 lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
             },
-            NotificationChannel(CH_CONNECTION, "Conexión y batería", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "Alertas de desconexión de la cámara y batería baja"
+            NotificationChannel(CH_CONNECTION, tr("Conexión y batería"), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = tr("Alertas de desconexión de la cámara y batería baja")
                 enableVibration(true)
                 vibrationPattern = longArrayOf(0, 700, 300, 700, 300, 700)
                 setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM), alarmAttrs)
                 lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
                 setBypassDnd(true)
             },
-            NotificationChannel(CH_INFO, "Información", NotificationManager.IMPORTANCE_DEFAULT),
+            NotificationChannel(CH_INFO, tr("Información"), NotificationManager.IMPORTANCE_DEFAULT),
         ))
     }
 

@@ -1,6 +1,7 @@
 package cl.negociospyme.probaby.ui.screens
 
-import android.graphics.Bitmap
+import cl.negociospyme.probaby.tr
+import cl.negociospyme.probaby.trf\1android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.os.Build
 import android.provider.MediaStore
@@ -56,7 +57,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
+import cl.negociospyme.probaby.ui.components.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -181,7 +182,7 @@ fun ActivityTab() {
         if (en > st) en - st else 0L
     }
     val timeFmt = remember { SimpleDateFormat("HH:mm", Locale.getDefault()) }
-    val dayFmt = remember { SimpleDateFormat("EEEE d 'de' MMMM", Locale("es")) }
+    val dayFmt = remember { SimpleDateFormat(if (cl.negociospyme.probaby.I18n.lang == "en") "EEEE, MMMM d" else "EEEE d 'de' MMMM", cl.negociospyme.probaby.I18n.locale) }
 
     TabPage("Actividad") {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -270,7 +271,7 @@ fun SoundsTab(ui: MonitorUi) {
                         Text(ui.sound.title, style = MaterialTheme.typography.titleMedium, color = look.text)
                         if (ui.soundEndsAt > 0) {
                             val left = ((ui.soundEndsAt - System.currentTimeMillis()) / 60_000).coerceAtLeast(0)
-                            Text("Se apaga en $left min", style = MaterialTheme.typography.bodySmall, color = look.textSoft)
+                            Text(trf("Se apaga en %s min", left), style = MaterialTheme.typography.bodySmall, color = look.textSoft)
                         }
                     }
                     Box(Modifier.size(48.dp).clip(CircleShape).background(Pastel.Alerta).clickable { MonitorSession.stopSound() }, contentAlignment = Alignment.Center) {
@@ -368,7 +369,7 @@ fun FamilyTab(ui: MonitorUi, onAddCamera: () -> Unit) {
             BigButton("Agregar otra cámara", icon = Icons.Rounded.Add, color = look.primarySoft, textColor = look.text, onClick = onAddCamera)
         }
         Spacer(Modifier.height(16.dp))
-        SectionTitle("Padres con acceso a ${ui.cameraName.ifBlank { "la cámara" }}")
+        SectionTitle(trf("Padres con acceso a %s", ui.cameraName.ifBlank { tr("la cámara") }))
         SoftCard(Modifier.fillMaxWidth()) {
             if (ui.family.isEmpty()) Text(
                 if (ui.link == Link.STREAMING || ui.link == Link.CONNECTED) "Cargando…" else "Conéctate a la cámara para ver quién tiene acceso.",
@@ -378,7 +379,7 @@ fun FamilyTab(ui: MonitorUi, onAddCamera: () -> Unit) {
                 Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(10.dp).clip(CircleShape).background(if (m.online) Pastel.Ok else look.textSoft.copy(alpha = 0.4f)))
                     Spacer(Modifier.width(10.dp))
-                    Text(m.name + if (me) " (este teléfono)" else "", Modifier.weight(1f), color = look.text, style = MaterialTheme.typography.bodyLarge)
+                    Text(m.name + if (me) tr(" (este teléfono)") else "", Modifier.weight(1f), color = look.text, style = MaterialTheme.typography.bodyLarge)
                     if (!me) TextButton({ confirmRevoke = m.id }) { Text("Quitar", color = Pastel.Alerta) }
                 }
             }
@@ -470,6 +471,18 @@ fun SettingsTab(onThemeChanged: (String) -> Unit, onNightChanged: (String) -> Un
             }
         }
 
+        SectionTitle("Idioma")
+        var lang by remember { mutableStateOf(prefs.lang) }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 6.dp)) {
+            listOf("auto" to "Automático", "es" to "Español", "en" to "English", "pt" to "Português").forEach { (k, l) ->
+                Selectable(l, lang == k) {
+                    lang = k; prefs.lang = k
+                    cl.negociospyme.probaby.I18n.init(k)
+                    (ctx as? android.app.Activity)?.recreate()
+                }
+            }
+        }
+
         SectionTitle("Alertas")
         SoftCard(Modifier.fillMaxWidth()) {
             Text("Sensibilidad al llanto", style = MaterialTheme.typography.titleSmall, color = look.text)
@@ -481,7 +494,7 @@ fun SettingsTab(onThemeChanged: (String) -> Unit, onNightChanged: (String) -> Un
             }
             if (motionAlerts) LevelPicker(motion) { motion = it; prefs.motionSensitivity = it; MonitorSession.pushSensitivity() }
             Spacer(Modifier.height(12.dp))
-            Text("Avisar batería baja de la cámara al $lowBatt%", style = MaterialTheme.typography.titleSmall, color = look.text)
+            Text(trf("Avisar batería baja de la cámara al %s%%", lowBatt), style = MaterialTheme.typography.titleSmall, color = look.text)
             Slider(lowBatt.toFloat(), { lowBatt = it.toInt() }, valueRange = 10f..40f, steps = 5, onValueChangeFinished = { prefs.lowBatteryAt = lowBatt })
             Text("La alerta de desconexión siempre está activa y suena con el tono de alarma.",
                 style = MaterialTheme.typography.bodySmall, color = look.textSoft)
@@ -495,7 +508,7 @@ fun SettingsTab(onThemeChanged: (String) -> Unit, onNightChanged: (String) -> Un
                 Spacer(Modifier.width(8.dp))
                 Text(
                     when (plan.access) {
-                        cl.negociospyme.probaby.billing.Access.TRIAL -> "Prueba gratis · quedan ${plan.trialDaysLeft} días"
+                        cl.negociospyme.probaby.billing.Access.TRIAL -> trf("Prueba gratis · quedan %s días", plan.trialDaysLeft)
                         cl.negociospyme.probaby.billing.Access.SUBSCRIBED -> "ProBaby Premium · activo"
                         cl.negociospyme.probaby.billing.Access.LIFETIME -> "ProBaby para siempre"
                         cl.negociospyme.probaby.billing.Access.FAMILY -> "Premium compartido por tu familia"
@@ -520,7 +533,7 @@ fun SettingsTab(onThemeChanged: (String) -> Unit, onNightChanged: (String) -> Un
         SoftCard(Modifier.fillMaxWidth()) {
             TextButton(onChangeRole) { Text("Usar como cámara del bebé") }
             TextButton({ confirmWipe = true }) { Text("Borrar todos los datos de ProBaby", color = Pastel.Alerta) }
-            Text("Versión ${BuildConfigInfo.versionName(ctx)} · Creado por NegociosPyme", style = MaterialTheme.typography.bodySmall, color = look.textSoft,
+            Text(trf("Versión %s · Creado por NegociosPyme", BuildConfigInfo.versionName(ctx)), style = MaterialTheme.typography.bodySmall, color = look.textSoft,
                 modifier = Modifier.padding(start = 12.dp, top = 4.dp))
         }
     }

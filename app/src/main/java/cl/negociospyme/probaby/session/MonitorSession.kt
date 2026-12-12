@@ -1,6 +1,7 @@
 package cl.negociospyme.probaby.session
 
-import android.content.ContentValues
+import cl.negociospyme.probaby.tr
+import cl.negociospyme.probaby.trf\1android.content.ContentValues
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -191,13 +192,13 @@ object MonitorSession {
         if (everConnected && wasLost) {
             app.events.add(EventType.RECONNECTED)
             Alerts.cancelConnection(appCtx)
-            if (alerted) Alerts.event(appCtx, "Conexión recuperada", "Vuelves a ver y escuchar a ${babyName()}")
+            if (alerted) Alerts.event(appCtx, tr("Conexión recuperada"), trf("Vuelves a ver y escuchar a %s", babyName()))
         }
         everConnected = true
         alerted = false
     }
 
-    private fun babyName() = prefs.babyName.ifBlank { "tu bebé" }
+    private fun babyName() = prefs.babyName.ifBlank { tr("tu bebé") }
 
     private fun session(ch: MsgChannel) {
         startStream(ch)
@@ -280,7 +281,7 @@ object MonitorSession {
         if (!charging && p <= limit && !lowBattAlerted) {
             lowBattAlerted = true
             app.events.add(EventType.LOW_BATTERY, "$p%")
-            Alerts.connection(appCtx, "Batería baja en la cámara", "Queda $p%. Conecta el cargador del teléfono del bebé.")
+            Alerts.connection(appCtx, tr("Batería baja en la cámara"), trf("Queda %s%%. Conecta el cargador del teléfono del bebé.", p))
         }
         if (charging || p > limit + 5) lowBattAlerted = false
     }
@@ -290,12 +291,12 @@ object MonitorSession {
         when (m.optString("k")) {
             "cry" -> {
                 app.events.add(EventType.CRY, ts = ts)
-                Alerts.event(appCtx, "Posible llanto", "${babyName().replaceFirstChar { it.uppercase() }} podría estar llorando")
+                Alerts.event(appCtx, tr("Posible llanto"), trf("%s podría estar llorando", babyName().replaceFirstChar { it.uppercase() }))
                 _ui.update { it.copy(banner = "Posible llanto detectado") }
             }
             "motion" -> {
                 app.events.add(EventType.MOTION, ts = ts)
-                if (prefs.motionAlerts) Alerts.event(appCtx, "Movimiento", "Se detectó movimiento cerca de ${babyName()}")
+                if (prefs.motionAlerts) Alerts.event(appCtx, tr("Movimiento"), trf("Se detectó movimiento cerca de %s", babyName()))
                 _ui.update { it.copy(banner = "Movimiento detectado") }
             }
         }
@@ -315,8 +316,8 @@ object MonitorSession {
             if (everConnected && !alerted && u.lostSince != 0L && System.currentTimeMillis() - u.lostSince > 6000 && u.link != Link.REVOKED) {
                 alerted = true
                 app.events.add(EventType.DISCONNECTED)
-                Alerts.connection(appCtx, "¡Se perdió la conexión con la cámara!",
-                    "Revisa el teléfono de ${babyName()}. ProBaby está intentando reconectar.")
+                Alerts.connection(appCtx, tr("¡Se perdió la conexión con la cámara!"),
+                    trf("Revisa el teléfono de %s. ProBaby está intentando reconectar.", babyName()))
             }
         }
     }

@@ -1,6 +1,7 @@
 package cl.negociospyme.probaby.ui.screens
 
-import android.Manifest
+import cl.negociospyme.probaby.tr
+import cl.negociospyme.probaby.trf\1android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
 import android.os.Build
@@ -60,7 +61,7 @@ import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import cl.negociospyme.probaby.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -145,7 +146,7 @@ fun MonitorScreen(
     LaunchedEffect(ui.link) {
         if (ui.link == Link.REVOKED && ProBabyApp.instance.prefs.cameras().isEmpty()) {
             MonitorService.stop(ctx)
-            Toast.makeText(ctx, "La cámara quitó el acceso a este teléfono.", Toast.LENGTH_LONG).show()
+            Toast.makeText(ctx, tr("La cámara quitó el acceso a este teléfono."), Toast.LENGTH_LONG).show()
             onNoCameras()
         }
     }
@@ -252,10 +253,10 @@ private fun HomeTab(ui: MonitorUi, onFullscreen: () -> Unit, onSounds: () -> Uni
     var showQuality by remember { mutableStateOf(false) }
 
     val micPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok && !MonitorSession.setTalking(true)) Toast.makeText(ctx, "Intenta de nuevo en un segundo", Toast.LENGTH_SHORT).show()
+        if (ok && !MonitorSession.setTalking(true)) Toast.makeText(ctx, tr("Intenta de nuevo en un segundo"), Toast.LENGTH_SHORT).show()
     }
     fun photo() = MonitorSession.takePhoto { ok ->
-        mainHandler.post { Toast.makeText(ctx, if (ok) "Foto guardada en tu galería (Imágenes/ProBaby)" else "No se pudo tomar la foto", Toast.LENGTH_SHORT).show() }
+        mainHandler.post { Toast.makeText(ctx, tr(if (ok) "Foto guardada en tu galería (Imágenes/ProBaby)" else "No se pudo tomar la foto"), Toast.LENGTH_SHORT).show() }
     }
     val storagePerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) photo() }
 
@@ -306,7 +307,7 @@ private fun HomeTab(ui: MonitorUi, onFullscreen: () -> Unit, onSounds: () -> Uni
                             when (ui.link) {
                                 Link.RECONNECTING -> "Buscando la cámara…"
                                 Link.REVOKED -> "Este teléfono ya no tiene acceso"
-                                else -> "Conectando con ${ui.cameraName.ifBlank { "la cámara" }}…"
+                                else -> trf("Conectando con %s…", ui.cameraName.ifBlank { tr("la cámara") })
                             },
                             color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.titleSmall,
                         )
@@ -337,7 +338,7 @@ private fun HomeTab(ui: MonitorUi, onFullscreen: () -> Unit, onSounds: () -> Uni
                 enabled = ui.link == Link.STREAMING) {
                 if (ui.talking) MonitorSession.setTalking(false)
                 else if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
-                    if (!MonitorSession.setTalking(true)) Toast.makeText(ctx, "Intenta de nuevo en un segundo", Toast.LENGTH_SHORT).show()
+                    if (!MonitorSession.setTalking(true)) Toast.makeText(ctx, tr("Intenta de nuevo en un segundo"), Toast.LENGTH_SHORT).show()
                 } else micPerm.launch(Manifest.permission.RECORD_AUDIO)
             }
             RoundControl(Icons.Rounded.MusicNote, "Canciones", active = ui.sound != null, activeColor = look.accent, enabled = ui.link == Link.STREAMING || ui.link == Link.CONNECTED, onClick = onSounds)
@@ -358,9 +359,9 @@ private fun HomeTab(ui: MonitorUi, onFullscreen: () -> Unit, onSounds: () -> Uni
         SoftCard(Modifier.fillMaxWidth().widthIn(max = 640.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                 RoundControl(Icons.Rounded.Cameraswitch, if (ui.frontCamera) "Frontal" else "Trasera", size = 50.dp) { MonitorSession.switchCamera() }
-                RoundControl(Icons.Rounded.HighQuality, "Calidad ${ui.quality.label}", size = 50.dp, active = showQuality) { showQuality = !showQuality }
+                RoundControl(Icons.Rounded.HighQuality, trf("Calidad %s", tr(ui.quality.label)), size = 50.dp, active = showQuality) { showQuality = !showQuality }
                 val nightLabel = when (ui.nightMode) { "on" -> "Nocturno"; "off" -> "Normal"; else -> "Auto" }
-                RoundControl(if (ui.nightMode == "off") Icons.Rounded.WbSunny else Icons.Rounded.NightsStay, "Visión: $nightLabel", size = 50.dp,
+                RoundControl(if (ui.nightMode == "off") Icons.Rounded.WbSunny else Icons.Rounded.NightsStay, trf("Visión: %s", tr(nightLabel)), size = 50.dp,
                     active = ui.nightMode == "on") {
                     MonitorSession.setNight(when (ui.nightMode) { "auto" -> "on"; "on" -> "off"; else -> "auto" })
                 }

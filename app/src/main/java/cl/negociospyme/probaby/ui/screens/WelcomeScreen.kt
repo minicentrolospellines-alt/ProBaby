@@ -23,7 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChildCare
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import cl.negociospyme.probaby.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -50,7 +50,7 @@ import kotlinx.coroutines.delay
 @Composable
 fun ProBabyLogo(big: Boolean = true) {
     val look = LocalLook.current
-    Text(
+    androidx.compose.material3.Text(
         buildAnnotatedString {
             withStyle(SpanStyle(color = look.primary)) { append("Pro") }
             withStyle(SpanStyle(color = look.accent)) { append("Baby") }

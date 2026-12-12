@@ -1,6 +1,7 @@
 package cl.negociospyme.probaby.service
 
-import android.annotation.SuppressLint
+import cl.negociospyme.probaby.tr
+import cl.negociospyme.probaby.trf\1android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
@@ -51,7 +52,7 @@ class CameraService : KeepAliveService() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
         if (intent?.action == ACTION_STOP) { stopSelf(); return START_NOT_STICKY }
-        val n = Alerts.serviceNotification(this, "ProBaby está cuidando", "La cámara del bebé está activa")
+        val n = Alerts.serviceNotification(this, tr("ProBaby está cuidando"), tr("La cámara del bebé está activa"))
         val type = if (Build.VERSION.SDK_INT >= 30)
             ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else 0
         if (runCatching { ServiceCompat.startForeground(this, Alerts.ID_SERVICE, n, type) }.isFailure) {
@@ -61,8 +62,8 @@ class CameraService : KeepAliveService() {
         CameraSession.start(this)
         lifecycleScope.launch {
             CameraSession.ui.map { it.parents.size }.distinctUntilChanged().collectLatest { count ->
-                val text = if (count == 0) "Esperando a mamá o papá" else if (count == 1) "1 padre mirando" else "$count padres mirando"
-                Alerts.notify(this@CameraService, Alerts.ID_SERVICE, Alerts.serviceNotification(this@CameraService, "ProBaby está cuidando", text))
+                val text = if (count == 0) tr("Esperando a mamá o papá") else if (count == 1) tr("1 padre mirando") else trf("%s padres mirando", count)
+                Alerts.notify(this@CameraService, Alerts.ID_SERVICE, Alerts.serviceNotification(this@CameraService, tr("ProBaby está cuidando"), text))
             }
         }
         // Android no permite reabrir la cámara desde segundo plano: no se reinicia sola.
@@ -85,8 +86,8 @@ class CameraService : KeepAliveService() {
 class MonitorService : KeepAliveService() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
-        val baby = ProBabyApp.instance.prefs.babyName.ifBlank { "tu bebé" }
-        val n = Alerts.serviceNotification(this, "Vigilando a $baby", "Conectando con la cámara…")
+        val baby = ProBabyApp.instance.prefs.babyName.ifBlank { tr("tu bebé") }
+        val n = Alerts.serviceNotification(this, trf("Vigilando a %s", baby), tr("Conectando con la cámara…"))
         val type = if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK else 0
         if (runCatching { ServiceCompat.startForeground(this, Alerts.ID_SERVICE, n, type) }.isFailure) {
             stopSelf(); return START_NOT_STICKY
@@ -96,12 +97,12 @@ class MonitorService : KeepAliveService() {
         lifecycleScope.launch {
             MonitorSession.ui.map { it.link }.distinctUntilChanged().collectLatest { link ->
                 val text = when (link) {
-                    Link.STREAMING, Link.CONNECTED -> "Conectado · escuchando"
-                    Link.RECONNECTING -> "Reconectando…"
-                    Link.REVOKED -> "Este teléfono ya no está autorizado"
-                    else -> "Conectando con la cámara…"
+                    Link.STREAMING, Link.CONNECTED -> tr("Conectado · escuchando")
+                    Link.RECONNECTING -> tr("Reconectando…")
+                    Link.REVOKED -> tr("Este teléfono ya no está autorizado")
+                    else -> tr("Conectando con la cámara…")
                 }
-                Alerts.notify(this@MonitorService, Alerts.ID_SERVICE, Alerts.serviceNotification(this@MonitorService, "Vigilando a $baby", text))
+                Alerts.notify(this@MonitorService, Alerts.ID_SERVICE, Alerts.serviceNotification(this@MonitorService, trf("Vigilando a %s", baby), text))
             }
         }
         return START_STICKY

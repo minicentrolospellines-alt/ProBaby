@@ -1,6 +1,7 @@
 package cl.negociospyme.probaby.ui.screens
 
-import android.Manifest
+import cl.negociospyme.probaby.tr
+import cl.negociospyme.probaby.trf\1android.Manifest
 import android.app.Activity
 import android.content.pm.PackageManager
 import android.os.Build
@@ -45,7 +46,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
+import cl.negociospyme.probaby.ui.components.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -234,10 +235,10 @@ private fun Running(ui: cl.negociospyme.probaby.session.CameraUi, babyName: Stri
             BackCircle({ confirmExit = true })
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("Cámara de $babyName", style = MaterialTheme.typography.titleLarge, color = look.text)
+                Text(trf("Cámara de %s", babyName), style = MaterialTheme.typography.titleLarge, color = look.text)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     val n = ui.parents.size
-                    Pill(if (n == 0) "Esperando" else if (n == 1) "1 padre mirando" else "$n padres mirando",
+                    Pill(if (n == 0) "Esperando" else if (n == 1) "1 padre mirando" else trf("%s padres mirando", n),
                         if (n > 0) Pastel.Ok else Pastel.Aviso, dot = true)
                     Spacer(Modifier.width(8.dp))
                     BatteryPill(ui.battery, ui.charging)
@@ -263,7 +264,7 @@ private fun Running(ui: cl.negociospyme.probaby.session.CameraUi, babyName: Stri
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Bear(BearMood.LOVE, size = 64.dp)
                     Spacer(Modifier.width(10.dp))
-                    Text("¡Listo! ${ui.justPaired} ya puede ver a $babyName.", Modifier.weight(1f), color = look.text, style = MaterialTheme.typography.titleSmall)
+                    Text(trf("¡Listo! %s ya puede ver a %s.", ui.justPaired, babyName), Modifier.weight(1f), color = look.text, style = MaterialTheme.typography.titleSmall)
                     IconButton({ CameraSession.dismissPaired() }) { Icon(Icons.Rounded.Close, "Cerrar", tint = look.textSoft) }
                 }
             }
@@ -281,7 +282,7 @@ private fun Running(ui: cl.negociospyme.probaby.session.CameraUi, babyName: Stri
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.MusicNote, null, tint = look.accent)
                     Spacer(Modifier.width(10.dp))
-                    Text("Sonando: ${ui.sound.title}", Modifier.weight(1f), color = look.text, style = MaterialTheme.typography.titleSmall)
+                    Text(trf("Sonando: %s", tr(ui.sound.title)), Modifier.weight(1f), color = look.text, style = MaterialTheme.typography.titleSmall)
                     TextButton({ CameraSession.stopSound() }) { Text("Detener") }
                 }
             }
@@ -334,7 +335,7 @@ private fun PairingCard(ui: cl.negociospyme.probaby.session.CameraUi) {
         Text(ui.pairingCode.chunked(3).joinToString("  "), Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
             fontSize = 40.sp, fontWeight = FontWeight.ExtraBold, color = look.accent, letterSpacing = 4.sp,
             style = MaterialTheme.typography.displaySmall)
-        Text("Expira en ${left / 60}:${(left % 60).toString().padStart(2, '0')} · Ambos teléfonos deben estar en la misma red WiFi",
+        Text(trf("Expira en %s · Ambos teléfonos deben estar en la misma red WiFi", "${left / 60}:${(left % 60).toString().padStart(2, '0')}"),
             style = MaterialTheme.typography.bodySmall, color = look.textSoft, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
     }
 }

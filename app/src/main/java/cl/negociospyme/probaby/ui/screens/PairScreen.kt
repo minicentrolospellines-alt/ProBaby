@@ -1,6 +1,7 @@
 package cl.negociospyme.probaby.ui.screens
 
-import androidx.compose.foundation.background
+import cl.negociospyme.probaby.tr
+import cl.negociospyme.probaby.trf\1androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,7 +31,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
+import cl.negociospyme.probaby.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -123,7 +124,7 @@ fun PairScreen(onPaired: () -> Unit, onBack: () -> Unit) {
                 error = null
                 scan.launch(ScanOptions().apply {
                     setDesiredBarcodeFormats(ScanOptions.QR_CODE)
-                    setPrompt("Apunta al código QR que muestra la cámara del bebé")
+                    setPrompt(tr("Apunta al código QR que muestra la cámara del bebé"))
                     setBeepEnabled(false)
                     setOrientationLocked(false)
                 })

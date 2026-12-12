@@ -15,6 +15,7 @@ class ProBabyApp : Application() {
         super.onCreate()
         instance = this
         prefs = Prefs(this)
+        I18n.init(prefs.lang)
         events = EventStore(this)
         Alerts.createChannels(this)
         if (prefs.role == "monitor") cl.negociospyme.probaby.billing.Plans.init(this)
