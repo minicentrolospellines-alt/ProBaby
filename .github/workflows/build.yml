@@ -1,0 +1,72 @@
+name: Compilar ProBaby
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Clave de firma (opcional)
+        env:
+          KS_B64: ${{ secrets.PROBABY_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            echo "PROBABY_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+          fi
+
+      - name: Compilar APK y AAB
+        id: build
+        env:
+          PROBABY_KEYSTORE_PASSWORD: ${{ secrets.PROBABY_KEYSTORE_PASSWORD }}
+          PROBABY_KEY_ALIAS: ${{ secrets.PROBABY_KEY_ALIAS }}
+          PROBABY_KEY_PASSWORD: ${{ secrets.PROBABY_KEY_PASSWORD }}
+          PROBABY_VERSION_CODE: ${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          set -o pipefail
+          ./gradlew --no-daemon assembleDebug assembleRelease bundleRelease lintDebug 2>&1 | tee build.log
+
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: ProBaby-${{ github.run_number }}
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/apk/release/*.apk
+            app/build/outputs/bundle/release/*.aab
+
+      - name: Publicar resultado en la rama builds
+        if: always()
+        run: |
+          mkdir -p /tmp/out
+          cp build.log /tmp/out/ 2>/dev/null || echo "sin log" > /tmp/out/build.log
+          grep -E "^e: |error:|FAILURE|What went wrong" -A3 /tmp/out/build.log | head -300 > /tmp/out/errors.txt || true
+          cp app/build/reports/lint-results-debug.txt /tmp/out/lint.txt 2>/dev/null || true
+          cp app/build/outputs/apk/debug/*.apk /tmp/out/ProBaby-debug.apk 2>/dev/null || true
+          cp app/build/outputs/apk/release/*.apk /tmp/out/ProBaby-release.apk 2>/dev/null || true
+          cp app/build/outputs/bundle/release/*.aab /tmp/out/ProBaby-release.aab 2>/dev/null || true
+          echo "run=${{ github.run_number }} sha=${{ github.sha }} outcome=${{ steps.build.outcome }}" > /tmp/out/status.txt
+          cd /tmp/out
+          git init -q -b builds
+          git config user.name "probaby-ci"
+          git config user.email "ci@negociospyme.cl"
+          git add -A
+          git commit -qm "Build ${{ github.run_number }} (${{ steps.build.outcome }})"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" builds
