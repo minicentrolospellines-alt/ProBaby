@@ -26,6 +26,7 @@ Estos datos no salen de tus dispositivos. Se excluyen de las copias de seguridad
 ## 2.1 Datos que pasan por servidores (conexión por internet)
 
 Para conectar los teléfonos cuando no están en la misma WiFi usamos Google Firebase (Google LLC):
+
 - Se crea un **identificador anónimo** por teléfono (Firebase Authentication anónima). No pedimos nombre, correo ni teléfono.
 - Los mensajes de conexión entre tus teléfonos pasan por Firebase Realtime Database **cifrados de extremo a extremo** con claves que solo tienen tus teléfonos, y se borran apenas se leen. Ni Google ni NegociosPyme pueden leer su contenido.
 - Para establecer la conexión se usan servidores STUN públicos de Google, que ven la dirección IP de los teléfonos de forma temporal.

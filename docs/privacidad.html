@@ -51,10 +51,12 @@ h1{color:#C99A74}h2{color:#6FB6E0;margin-top:28px}table{border-collapse:collapse
 </table>
 <p>Estos datos no salen de tus dispositivos. Se excluyen de las copias de seguridad en la nube de Android.</p>
 <h2>2.1 Datos que pasan por servidores (conexión por internet)</h2>
-<p>Para conectar los teléfonos cuando no están en la misma WiFi usamos Google Firebase (Google LLC):
-- Se crea un <strong>identificador anónimo</strong> por teléfono (Firebase Authentication anónima). No pedimos nombre, correo ni teléfono.
-- Los mensajes de conexión entre tus teléfonos pasan por Firebase Realtime Database <strong>cifrados de extremo a extremo</strong> con claves que solo tienen tus teléfonos, y se borran apenas se leen. Ni Google ni NegociosPyme pueden leer su contenido.
-- Para establecer la conexión se usan servidores STUN públicos de Google, que ven la dirección IP de los teléfonos de forma temporal.</p>
+<p>Para conectar los teléfonos cuando no están en la misma WiFi usamos Google Firebase (Google LLC):</p>
+<ul>
+<li>Se crea un <strong>identificador anónimo</strong> por teléfono (Firebase Authentication anónima). No pedimos nombre, correo ni teléfono.</li>
+<li>Los mensajes de conexión entre tus teléfonos pasan por Firebase Realtime Database <strong>cifrados de extremo a extremo</strong> con claves que solo tienen tus teléfonos, y se borran apenas se leen. Ni Google ni NegociosPyme pueden leer su contenido.</li>
+<li>Para establecer la conexión se usan servidores STUN públicos de Google, que ven la dirección IP de los teléfonos de forma temporal.</li>
+</ul>
 <h2>2.2 Suscripciones</h2>
 <p>Los pagos los procesa Google Play. NegociosPyme no recibe ni almacena datos de tu tarjeta ni de tu medio de pago.</p>
 <h2>3. Permisos que solicita la app</h2>
