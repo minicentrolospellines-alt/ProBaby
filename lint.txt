@@ -1,0 +1,221 @@
+/home/runner/work/ProBaby/ProBaby/app/src/main/java/cl/negociospyme/probaby/data/Store.kt:185: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+        sp.edit().clear().putLong("trial_start", trial).commit()
+                                                        ~~~~~~~~
+
+   Explanation for issues of type "ApplySharedPref":
+   Consider using apply() instead of commit on shared preferences. Whereas
+   commit blocks and writes its data to persistent storage immediately, apply
+   will handle it in the background.
+
+/home/runner/work/ProBaby/ProBaby/app/build.gradle.kts:75: Warning: A newer version of androidx.core:core-ktx than 1.16.0 is available: 1.19.1 [GradleDependency]
+    implementation("androidx.core:core-ktx:1.16.0")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/ProBaby/ProBaby/app/build.gradle.kts:76: Warning: A newer version of androidx.core:core-splashscreen than 1.0.1 is available: 1.2.0 [GradleDependency]
+    implementation("androidx.core:core-splashscreen:1.0.1")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/ProBaby/ProBaby/app/build.gradle.kts:77: Warning: A newer version of androidx.activity:activity-compose than 1.10.1 is available: 1.13.0 [GradleDependency]
+    implementation("androidx.activity:activity-compose:1.10.1")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/ProBaby/ProBaby/app/build.gradle.kts:78: Warning: A newer version of androidx.lifecycle:lifecycle-runtime-compose than 2.9.1 is available: 2.11.1 [GradleDependency]
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.1")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/ProBaby/ProBaby/app/build.gradle.kts:79: Warning: A newer version of androidx.lifecycle:lifecycle-service than 2.9.1 is available: 2.11.1 [GradleDependency]
+    implementation("androidx.lifecycle:lifecycle-service:2.9.1")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/ProBaby/ProBaby/app/build.gradle.kts:81: Warning: A newer version of com.google.firebase:firebase-bom than 33.7.0 is available: 35.3.0 [GradleDependency]
+    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/ProBaby/ProBaby/app/build.gradle.kts:86: Warning: A newer version of com.android.billingclient:billing-ktx than 8.0.0 is available: 9.2.1 [GradleDependency]
+    implementation("com.android.billingclient:billing-ktx:8.0.0")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "GradleDependency":
+   This detector looks for usages of libraries where the version you are using
+   is not the current stable release. Using older versions is fine, and there
+   are cases where you deliberately want to stick with an older version.
+   However, you may simply not be aware that a more recent version is
+   available, and that is what this lint check helps find.
+
+/home/runner/work/ProBaby/ProBaby/app/build.gradle.kts:84: Warning: A newer version of org.jetbrains.kotlinx:kotlinx-coroutines-play-services than 1.10.2 is available: 1.11.0 [NewerVersionAvailable]
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.2")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/ProBaby/ProBaby/app/build.gradle.kts:88: Warning: A newer version of com.google.zxing:core than 3.5.3 is available: 3.5.4 [NewerVersionAvailable]
+    implementation("com.google.zxing:core:3.5.3")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "NewerVersionAvailable":
+   This detector checks with a central repository to see if there are newer
+   versions available for the dependencies used by this project. This is
+   similar to the GradleDependency check, which checks for newer versions
+   available in the Android SDK tools and libraries, but this works with any
+   MavenCentral dependency, and connects to the library every time, which
+   makes it more flexible but also much slower.
+
+/home/runner/work/ProBaby/ProBaby/app/src/main/AndroidManifest.xml:46: Warning: Fixed screen orientations will be ignored in most cases, starting from Android 16. Android is moving toward a model where apps are expected to adapt to various orientations, display sizes, and aspect ratios. [DiscouragedApi]
+            android:screenOrientation="fullSensor"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "DiscouragedApi":
+   Discouraged APIs are allowed and are not deprecated, but they may be unfit
+   for common use (e.g. due to slow performance or subtle behavior).
+
+/home/runner/work/ProBaby/ProBaby/app/src/main/java/cl/negociospyme/probaby/session/CameraSession.kt:65: Warning: Do not place Android context classes in static fields (static reference to CameraSession which has field appCtx pointing to Context); this is a memory leak [StaticFieldLeak]
+/** Motor del teléfono que queda junto al bebé. Vive mientras corre [CameraService]. */
+^
+/home/runner/work/ProBaby/ProBaby/app/src/main/java/cl/negociospyme/probaby/session/CameraSession.kt:74: Warning: Do not place Android context classes in static fields (static reference to CameraStreamer which has field context pointing to Context); this is a memory leak [StaticFieldLeak]
+    var streamer: CameraStreamer? = null
+    ^
+/home/runner/work/ProBaby/ProBaby/app/src/main/java/cl/negociospyme/probaby/session/CameraSession.kt:87: Warning: Do not place Android context classes in static fields; this is a memory leak [StaticFieldLeak]
+    private lateinit var appCtx: Context
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/ProBaby/ProBaby/app/src/main/java/cl/negociospyme/probaby/session/MonitorSession.kt:74: Warning: Do not place Android context classes in static fields (static reference to MonitorSession which has field appCtx pointing to Context); this is a memory leak [StaticFieldLeak]
+/** Motor del teléfono de mamá/papá. Vive mientras corre [MonitorService]. */
+^
+/home/runner/work/ProBaby/ProBaby/app/src/main/java/cl/negociospyme/probaby/session/MonitorSession.kt:85: Warning: Do not place Android context classes in static fields; this is a memory leak [StaticFieldLeak]
+    private lateinit var appCtx: Context
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "StaticFieldLeak":
+   A static field will leak contexts.
+
+   Non-static inner classes have an implicit reference to their outer class.
+   If that outer class is for example a Fragment or Activity, then this
+   reference means that the long-running handler/loader/task will hold a
+   reference to the activity which prevents it from getting garbage
+   collected.
+
+   Similarly, direct field references to activities and fragments from these
+   longer running instances can cause leaks.
+
+   ViewModel classes should never point to Views or non-application Contexts.
+
+/home/runner/work/ProBaby/ProBaby/app/src/main/java/cl/negociospyme/probaby/session/Pairing.kt:23: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+        val u = Uri.parse(text)
+                ~~~~~~~~~~~~~~~
+/home/runner/work/ProBaby/ProBaby/app/src/main/java/cl/negociospyme/probaby/ui/screens/Paywall.kt:119: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+                if (plan.access == Access.SUBSCRIBED) TextButton({ ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Plans.MANAGE_URL))) }) {
+                                                                                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/ProBaby/ProBaby/app/src/main/java/cl/negociospyme/probaby/data/Store.kt:64: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        get() = sp.getString("device_id", null) ?: UUID.randomUUID().toString().also { sp.edit().putString("device_id", it).apply() }
+                                                                                       ~~~~~~~~~
+/home/runner/work/ProBaby/ProBaby/app/src/main/java/cl/negociospyme/probaby/data/Store.kt:68: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        set(v) = sp.edit().putString("role", v).apply()
+                 ~~~~~~~~~
+/home/runner/work/ProBaby/ProBaby/app/src/main/java/cl/negociospyme/probaby/data/Store.kt:72: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        set(v) = sp.edit().putString("baby_name", v.trim().take(30)).apply()
+                 ~~~~~~~~~
+/home/runner/work/ProBaby/ProBaby/app/src/main/java/cl/negociospyme/probaby/data/Store.kt:76: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        set(v) = sp.edit().putString("device_name", v.trim().take(30)).apply()
+                 ~~~~~~~~~
+/home/runner/work/ProBaby/ProBaby/app/src/main/java/cl/negociospyme/probaby/data/Store.kt:80: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        set(v) = sp.edit().putString("theme", v).apply()
+                 ~~~~~~~~~
+/home/runner/work/ProBaby/ProBaby/app/src/main/java/cl/negociospyme/probaby/data/Store.kt:85: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        set(v) = sp.edit().putString("night_ui", v).apply()
+                 ~~~~~~~~~
+/home/runner/work/ProBaby/ProBaby/app/src/main/java/cl/negociospyme/probaby/data/Store.kt:89: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        set(v) = sp.edit().putInt("cry_sens", v).apply()
+                 ~~~~~~~~~
+/home/runner/work/ProBaby/ProBaby/app/src/main/java/cl/negociospyme/probaby/data/Store.kt:93: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        set(v) = sp.edit().putInt("motion_sens", v).apply()
+                 ~~~~~~~~~
+/home/runner/work/ProBaby/ProBaby/app/src/main/java/cl/negociospyme/probaby/data/Store.kt:97: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        set(v) = sp.edit().putBoolean("motion_alerts", v).apply()
+                 ~~~~~~~~~
+/home/runner/work/ProBaby/ProBaby/app/src/main/java/cl/negociospyme/probaby/data/Store.kt:101: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        set(v) = sp.edit().putInt("low_batt", v).apply()
+                 ~~~~~~~~~
+/home/runner/work/ProBaby/ProBaby/app/src/main/java/cl/negociospyme/probaby/data/Store.kt:105: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        set(v) = sp.edit().putString("quality", v).apply()
+                 ~~~~~~~~~
+/home/runner/work/ProBaby/ProBaby/app/src/main/java/cl/negociospyme/probaby/data/Store.kt:109: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        set(v) = sp.edit().putString("active_camera", v).apply()
+                 ~~~~~~~~~
+/home/runner/work/ProBaby/ProBaby/app/src/main/java/cl/negociospyme/probaby/data/Store.kt:114: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        set(v) = sp.edit().putString("lang", v).apply()
+                 ~~~~~~~~~
+/home/runner/work/ProBaby/ProBaby/app/src/main/java/cl/negociospyme/probaby/data/Store.kt:119: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        set(v) = sp.edit().putLong("trial_start", v).apply()
+                 ~~~~~~~~~
+/home/runner/work/ProBaby/ProBaby/app/src/main/java/cl/negociospyme/probaby/data/Store.kt:122: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        set(v) = sp.edit().putLong("sub_until", v).apply()
+                 ~~~~~~~~~
+/home/runner/work/ProBaby/ProBaby/app/src/main/java/cl/negociospyme/probaby/data/Store.kt:125: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        set(v) = sp.edit().putLong("family_until", v).apply()
+                 ~~~~~~~~~
+/home/runner/work/ProBaby/ProBaby/app/src/main/java/cl/negociospyme/probaby/data/Store.kt:128: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        set(v) = sp.edit().putBoolean("lifetime", v).apply()
+                 ~~~~~~~~~
+/home/runner/work/ProBaby/ProBaby/app/src/main/java/cl/negociospyme/probaby/data/Store.kt:132: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        set(v) = sp.edit().putBoolean("disclaimer", v).apply()
+                 ~~~~~~~~~
+/home/runner/work/ProBaby/ProBaby/app/src/main/java/cl/negociospyme/probaby/data/Store.kt:180: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        sp.edit().putString(k, JSONArray(list).toString()).apply()
+        ~~~~~~~~~
+/home/runner/work/ProBaby/ProBaby/app/src/main/java/cl/negociospyme/probaby/data/Store.kt:185: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        sp.edit().clear().putLong("trial_start", trial).commit()
+        ~~~~~~~~~
+/home/runner/work/ProBaby/ProBaby/app/src/main/java/cl/negociospyme/probaby/ui/components/Widgets.kt:218: Warning: Use the KTX function createBitmap instead? [UseKtx]
+        val b = Bitmap.createBitmap(m.width * scale, m.height * scale, Bitmap.Config.ARGB_8888)
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/ProBaby/ProBaby/app/src/main/java/cl/negociospyme/probaby/ui/components/Widgets.kt:222: Warning: Use the KTX extension function Bitmap.set instead? [UseKtx]
+            for (dx in 0 until scale) for (dy in 0 until scale) b.setPixel(x * scale + dx, y * scale + dy, c)
+                                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UseKtx":
+   The Android KTX libraries decorates the Android platform SDK as well as
+   various libraries with more convenient extension functions available from
+   Kotlin, allowing you to use default parameters, named parameters, and
+   more.
+
+   Available options:
+
+   **remove-defaults** (default is true):
+   Whether to skip arguments that match the defaults provided by the extension.
+
+   Extensions often provide default values for some of the parameters. For example:
+   ```kotlin
+   fun Path.readLines(charset: Charset = Charsets.UTF_8): List<String> { return Files.readAllLines(this, charset) }
+   ```
+   This lint check will by default automatically omit parameters that match the default, so if your code was calling
+
+   ```kotlin
+   Files.readAllLines(file, Charset.UTF_8)
+   ```
+   lint would replace this with
+   ```kotlin
+   file.readLines()
+   ```
+   rather than
+
+   ```kotlin
+   file.readLines(Charset.UTF_8
+   ```
+   You can turn this behavior off using this option.
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UseKtx">
+           <option name="remove-defaults" value="true" />
+       </issue>
+   </lint>
+   ```
+
+   **require-present** (default is true):
+   Whether to only offer extensions already available.
+
+   This option lets you only have lint suggest extension replacements if those extensions are already available on the class path (in other words, you're already depending on the library containing the extension method.)
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UseKtx">
+           <option name="require-present" value="true" />
+       </issue>
+   </lint>
+   ```
+
+0 errors, 40 warnings
