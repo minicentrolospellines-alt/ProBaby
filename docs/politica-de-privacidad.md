@@ -1,13 +1,13 @@
 # Política de Privacidad – ProBaby – Monitor Inteligente
 
-**Responsable:** NegociosPyme (Chile) · Contacto: [completar correo de contacto]
-**Última actualización:** [completar fecha de publicación]
+**Responsable:** NegociosPyme (Chile) · Contacto: minicentrolospellines@gmail.com
+**Última actualización:** 12 de diciembre de 2026
 
-ProBaby convierte dos teléfonos en un monitor para bebés. Esta política explica qué datos trata la aplicación y cómo los protege. Está redactada para la versión actual (conexión por WiFi local).
+ProBaby convierte dos teléfonos en un monitor para bebés. Esta política explica qué datos trata la aplicación y cómo los protege.
 
 ## 1. Qué datos NO recopilamos
 
-- **No recibimos, transmitimos a nuestros servidores ni almacenamos imágenes, video o audio** de tu bebé ni de tu hogar. El video y el audio viajan **directamente** entre los teléfonos que tú vinculaste, dentro de tu red WiFi, cifrados (WebRTC con DTLS-SRTP).
+- **No recibimos ni almacenamos imágenes, video o audio** de tu bebé ni de tu hogar. El video y el audio viajan **directamente** entre los teléfonos que tú vinculaste, cifrados de extremo a extremo (WebRTC con DTLS-SRTP), por tu WiFi o por internet.
 - No usamos publicidad ni herramientas de rastreo de terceros en esta versión.
 - No vendemos ni compartimos datos personales.
 
@@ -22,6 +22,17 @@ ProBaby convierte dos teléfonos en un monitor para bebés. Esta política expli
 | Preferencias (tema, sensibilidad, alertas) | Cada teléfono | Configuración |
 
 Estos datos no salen de tus dispositivos. Se excluyen de las copias de seguridad en la nube de Android.
+
+## 2.1 Datos que pasan por servidores (conexión por internet)
+
+Para conectar los teléfonos cuando no están en la misma WiFi usamos Google Firebase (Google LLC):
+- Se crea un **identificador anónimo** por teléfono (Firebase Authentication anónima). No pedimos nombre, correo ni teléfono.
+- Los mensajes de conexión entre tus teléfonos pasan por Firebase Realtime Database **cifrados de extremo a extremo** con claves que solo tienen tus teléfonos, y se borran apenas se leen. Ni Google ni NegociosPyme pueden leer su contenido.
+- Para establecer la conexión se usan servidores STUN públicos de Google, que ven la dirección IP de los teléfonos de forma temporal.
+
+## 2.2 Suscripciones
+
+Los pagos los procesa Google Play. NegociosPyme no recibe ni almacena datos de tu tarjeta ni de tu medio de pago.
 
 ## 3. Permisos que solicita la app
 
@@ -44,11 +55,11 @@ ProBaby está dirigida a madres, padres y cuidadores adultos. Las imágenes del 
 
 ## 6. Tus derechos y eliminación de datos
 
-Puedes borrar todos los datos de la app en **Ajustes › Borrar todos los datos de ProBaby**, o desinstalando la aplicación. Como no almacenamos tus datos en servidores, no existe una cuenta que eliminar en esta versión. Para consultas escribe a [completar correo].
+Puedes borrar todos los datos de la app en **Ajustes › Borrar todos los datos de ProBaby**, o desinstalando la aplicación. No existe una cuenta de usuario. Si quieres que eliminemos el identificador anónimo y la sala de conexión asociada a tu cámara, escríbenos y lo haremos en un plazo máximo de 30 días. Para consultas escribe a minicentrolospellines@gmail.com.
 
-## 7. Cambios futuros
+## 7. Cambios
 
-Las próximas versiones podrán incluir conexión remota por internet, cuentas y suscripciones. Antes de activar esas funciones actualizaremos esta política y te informaremos dentro de la app. Las funciones remotas usarán servidores de retransmisión (TURN) solo para enrutar tráfico cifrado, sin acceso a su contenido.
+Si agregamos servidores de retransmisión (TURN) para mejorar la conexión por internet, solo enrutarán tráfico cifrado sin acceso a su contenido. Publicaremos cualquier cambio de esta política en esta página y en la app.
 
 ## 8. Aviso importante
 
