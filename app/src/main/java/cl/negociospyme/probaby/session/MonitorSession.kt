@@ -15,6 +15,7 @@ import cl.negociospyme.core.rtc.MonitorReceiver
 import cl.negociospyme.core.rtc.RtcEnv
 import cl.negociospyme.core.rtc.VideoQuality
 import cl.negociospyme.core.sound.SoundId
+import cl.negociospyme.core.transport.MsgChannel
 import cl.negociospyme.core.transport.SecureChannel
 import cl.negociospyme.probaby.ProBabyApp
 import cl.negociospyme.probaby.data.EventType
@@ -64,6 +65,8 @@ data class MonitorUi(
     val lostSince: Long = 0,
     val family: List<FamilyMember> = emptyList(),
     val banner: String? = null,
+    /** Conectado por internet (fuera de la WiFi de la cámara). */
+    val remote: Boolean = false,
 )
 
 /** Motor del teléfono de mamá/papá. Vive mientras corre [MonitorService]. */
@@ -74,7 +77,8 @@ object MonitorSession {
     val video: StateFlow<VideoTrack?> = _video
 
     private var scope: CoroutineScope? = null
-    @Volatile private var channel: SecureChannel? = null
+    @Volatile private var channel: MsgChannel? = null
+    @Volatile private var iceServers: List<PeerConnection.IceServer> = emptyList()
     @Volatile private var receiver: MonitorReceiver? = null
     private lateinit var appCtx: Context
     private val io = Executors.newSingleThreadExecutor()
@@ -98,7 +102,11 @@ object MonitorSession {
         everConnected = false; alerted = false
         _ui.update { MonitorUi(running = true, link = Link.CONNECTING, cameraName = activeCamera()?.name ?: "") }
         RtcEnv.routeToSpeaker(appCtx, true)
-        sc.launch { runLoop() }
+        sc.launch {
+            // Firebase (si está configurado) para la conexión remota y servidores STUN/TURN.
+            runCatching { Remote.signIn(appCtx); iceServers = Remote.iceServers(appCtx) }
+            runLoop()
+        }
         sc.launch { watchdog() }
         sc.launch {
             while (isActive) { delay(4000); channel?.let { ch -> io.execute { runCatching { ch.send(JSONObject().put("t", "ping")) } } } }
@@ -128,7 +136,9 @@ object MonitorSession {
             }
             backoff = 1000
             channel = ch
+            _ui.update { it.copy(remote = ch.isRemote) }
             onConnected()
+            if (!ch.isRemote) Remote.uid()?.let { uid -> io.execute { runCatching { ch.send(JSONObject().put("t", "uid").put("uid", uid)) } } }
             session(ch)
             channel = null
             closeReceiver()
@@ -139,10 +149,24 @@ object MonitorSession {
         }
     }
 
-    private suspend fun openChannel(cam: PairedCamera): SecureChannel? {
+    private suspend fun openChannel(cam: PairedCamera): MsgChannel? = openLan(cam) ?: openRemote(cam)
+
+    /** Fuera de casa: buzón cifrado en Firebase. */
+    private fun openRemote(cam: PairedCamera): MsgChannel? {
+        if (_ui.value.link == Link.REVOKED || !Remote.available(appCtx) || Remote.uid() == null) return null
+        return runCatching {
+            Remote.inbox(cam.id, prefs.deviceId, toCamera = false).removeValue()
+            val ch = RemoteChannel(cam.id, prefs.deviceId, cam.token, asCamera = false, peerId = cam.id, peerName = cam.name)
+            ch.listen()
+            ch.send(JSONObject().put("t", "hello"))
+            if (ch.waitFirst(10)) ch else { ch.close(); null }
+        }.getOrNull()
+    }
+
+    private suspend fun openLan(cam: PairedCamera): MsgChannel? {
         var sock = if (cam.host.isNotBlank()) Pairing.connectSocket(cam.host, cam.port, 2500) else null
         if (sock == null) {
-            val f = Pairing.findOnLan(appCtx, cam.id, 4000) ?: return null
+            val f = Pairing.findOnLan(appCtx, cam.id, 3000) ?: return null
             prefs.updateCameraAddress(cam.id, f.host, f.port)
             sock = Pairing.connectSocket(f.host, f.port, 2500) ?: return null
         }
@@ -172,7 +196,7 @@ object MonitorSession {
 
     private fun babyName() = prefs.babyName.ifBlank { "tu bebé" }
 
-    private fun session(ch: SecureChannel) {
+    private fun session(ch: MsgChannel) {
         startStream(ch)
         try {
             while (!ch.closed) {
@@ -200,9 +224,9 @@ object MonitorSession {
         }
     }
 
-    private fun startStream(ch: SecureChannel) {
+    private fun startStream(ch: MsgChannel) {
         closeReceiver()
-        val rx = MonitorReceiver(appCtx, emptyList(),
+        val rx = MonitorReceiver(appCtx, iceServers,
             signal = { m -> io.execute { runCatching { ch.send(m) } } },
             onVideo = { t -> _video.value = t },
             onState = { s ->

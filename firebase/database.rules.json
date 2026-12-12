@@ -1,0 +1,36 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "config": {
+      ".read": "auth != null",
+      ".write": false
+    },
+    "rooms": {
+      "$room": {
+        ".read": "auth != null && (data.child('owner').val() === auth.uid || data.child('members').child(auth.uid).exists())",
+        "owner": {
+          ".write": "auth != null && (!data.exists() || data.val() === auth.uid)",
+          ".validate": "newData.val() === auth.uid"
+        },
+        "members": {
+          "$uid": {
+            ".write": "auth != null && root.child('rooms').child($room).child('owner').val() === auth.uid",
+            ".validate": "newData.isBoolean()"
+          }
+        },
+        "inbox": {
+          "$parent": {
+            ".read": "auth != null && (root.child('rooms').child($room).child('owner').val() === auth.uid || root.child('rooms').child($room).child('members').child(auth.uid).exists())",
+            ".write": "auth != null && (root.child('rooms').child($room).child('owner').val() === auth.uid || root.child('rooms').child($room).child('members').child(auth.uid).exists())",
+            "$box": {
+              "$msg": {
+                ".validate": "newData.hasChildren(['d']) && newData.child('d').isString() && newData.child('d').val().length < 20000"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

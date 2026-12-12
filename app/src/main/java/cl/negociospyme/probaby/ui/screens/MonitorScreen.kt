@@ -51,6 +51,7 @@ import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Cameraswitch
 import androidx.compose.material.icons.rounded.HighQuality
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
@@ -255,6 +256,9 @@ private fun HomeTab(ui: MonitorUi, onFullscreen: () -> Unit, onSounds: () -> Uni
                 Text(prefs.babyName.ifBlank { "Mi bebé" }, style = MaterialTheme.typography.titleLarge, color = look.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     LinkPill(ui.link)
+                    if (ui.remote && (ui.link == Link.STREAMING || ui.link == Link.CONNECTED)) {
+                        Spacer(Modifier.width(6.dp)); Pill("Internet", Pastel.LavandaDeep, icon = Icons.Rounded.Public)
+                    }
                     Spacer(Modifier.width(6.dp))
                     BatteryPill(ui.battery, ui.charging, prefs.lowBatteryAt)
                 }

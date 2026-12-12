@@ -55,7 +55,7 @@ object Vault {
 data class PairedCamera(val id: String, val name: String, val token: String, val host: String, val port: Int)
 
 /** Padre autorizado (guardado en la cámara). */
-data class AuthorizedParent(val id: String, val name: String, val token: String, val addedAt: Long, val lastSeen: Long)
+data class AuthorizedParent(val id: String, val name: String, val token: String, val addedAt: Long, val lastSeen: Long, val uid: String = "")
 
 class Prefs(context: Context) {
     private val sp: SharedPreferences = context.getSharedPreferences("probaby", Context.MODE_PRIVATE)
@@ -133,17 +133,21 @@ class Prefs(context: Context) {
     // ---- Padres autorizados (cámara) ----
     fun parents(): List<AuthorizedParent> = readList("parents").mapNotNull { o ->
         val token = Vault.open(o.getString("token")) ?: return@mapNotNull null
-        AuthorizedParent(o.getString("id"), o.getString("name"), token, o.optLong("added"), o.optLong("seen"))
+        AuthorizedParent(o.getString("id"), o.getString("name"), token, o.optLong("added"), o.optLong("seen"), o.optString("uid"))
     }
 
     fun saveParent(p: AuthorizedParent) {
         val list = readList("parents").filter { it.getString("id") != p.id }.toMutableList()
-        list.add(JSONObject().put("id", p.id).put("name", p.name).put("token", Vault.seal(p.token)).put("added", p.addedAt).put("seen", p.lastSeen))
+        list.add(JSONObject().put("id", p.id).put("name", p.name).put("token", Vault.seal(p.token)).put("added", p.addedAt).put("seen", p.lastSeen).put("uid", p.uid))
         writeList("parents", list)
     }
 
     fun touchParent(id: String) {
         writeList("parents", readList("parents").map { if (it.getString("id") == id) it.put("seen", System.currentTimeMillis()) else it })
+    }
+
+    fun setParentUid(id: String, uid: String) {
+        writeList("parents", readList("parents").map { if (it.getString("id") == id) it.put("uid", uid) else it })
     }
 
     fun removeParent(id: String) = writeList("parents", readList("parents").filter { it.getString("id") != id })

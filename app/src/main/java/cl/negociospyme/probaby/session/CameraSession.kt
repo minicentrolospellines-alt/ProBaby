@@ -9,6 +9,7 @@ import cl.negociospyme.core.rtc.VideoQuality
 import cl.negociospyme.core.sound.SoundId
 import cl.negociospyme.core.sound.SoundSynth
 import cl.negociospyme.core.transport.LanAdvertiser
+import cl.negociospyme.core.transport.MsgChannel
 import cl.negociospyme.core.transport.NetUtil
 import cl.negociospyme.core.transport.SecureChannel
 import cl.negociospyme.core.util.Battery
@@ -76,7 +77,10 @@ object CameraSession {
     private val synth = SoundSynth()
     /** Hilo único de envío: los callbacks de audio/video nunca se bloquean por la red. */
     private val io = Executors.newSingleThreadExecutor()
-    private val clients = ConcurrentHashMap<String, SecureChannel>()
+    private val clients = ConcurrentHashMap<String, MsgChannel>()
+    private val lastLvl = ConcurrentHashMap<String, Long>()
+    private var remote: CameraRemote? = null
+    @Volatile private var iceServers: List<PeerConnection.IceServer> = emptyList()
     private val streaming = ConcurrentHashMap.newKeySet<String>()
     private lateinit var appCtx: Context
     private var pairFailures = 0
@@ -96,6 +100,21 @@ object CameraSession {
     )
 
     val cameraName: String get() = prefs.babyName.ifBlank { "Bebé" }
+
+    private val _remoteOn = MutableStateFlow(false)
+    /** true cuando la cámara también acepta conexiones por internet. */
+    val remoteOn: StateFlow<Boolean> = _remoteOn
+
+    private suspend fun startRemote() {
+        if (!Remote.available(appCtx)) return
+        val uid = Remote.signIn(appCtx) ?: return
+        Remote.claimRoom(prefs.deviceId, uid)
+        iceServers = Remote.iceServers(appCtx)
+        val r = CameraRemote(prefs.deviceId) { ch -> scope?.launch { serveParent(ch) } }
+        r.refresh(prefs.parents())
+        remote = r
+        _remoteOn.value = true
+    }
 
     fun start(context: Context) {
         if (_ui.value.running) return
@@ -130,6 +149,7 @@ object CameraSession {
         _ui.update { it.copy(running = true, error = null, port = ss.localPort, ip = NetUtil.localIpv4(), quality = streamer?.quality ?: VideoQuality.MEDIUM) }
 
         sc.launch { acceptLoop(ss) }
+        sc.launch { runCatching { startRemote() } }
         sc.launch {
             var tick = 0
             while (isActive) {
@@ -146,6 +166,7 @@ object CameraSession {
     fun stop() {
         closePairing()
         synth.stop()
+        remote?.stop(); remote = null; _remoteOn.value = false
         clients.values.forEach { it.close() }
         clients.clear(); streaming.clear()
         runCatching { server?.close() }; server = null
@@ -234,8 +255,11 @@ object CameraSession {
             prefs.saveParent(AuthorizedParent(ch.peerId, name, token, System.currentTimeMillis(), 0))
             ch.send(JSONObject().put("t", "paired").put("token", token).put("cid", prefs.deviceId)
                 .put("name", "Cámara de $cameraName").put("baby", cameraName))
-            // Espera confirmación breve para no cerrar antes de que llegue.
-            runCatching { ch.receive() }
+            // Espera la confirmación (trae el id de Firebase del padre para la conexión remota).
+            val ok = runCatching { ch.receive() }.getOrNull()
+            val uid = ok?.optString("uid").orEmpty()
+            if (uid.isNotBlank()) registerUid(ch.peerId, uid)
+            remote?.refresh(prefs.parents())
             closePairing()
             _ui.update { it.copy(justPaired = name) }
         } catch (_: Exception) {
@@ -246,7 +270,12 @@ object CameraSession {
 
     // ---------------- Sesión con un padre ----------------
 
-    private fun serveParent(ch: SecureChannel) {
+    private fun registerUid(parentId: String, uid: String) {
+        prefs.setParentUid(parentId, uid)
+        if (remote != null) scope?.launch { Remote.addMember(prefs.deviceId, uid) }
+    }
+
+    private fun serveParent(ch: MsgChannel) {
         val id = ch.peerId
         if (clients.size >= MAX_PARENTS && !clients.containsKey(id)) {
             runCatching { ch.send(JSONObject().put("t", "busy")) }
@@ -265,6 +294,7 @@ object CameraSession {
                     "start" -> startStream(id, ch)
                     "sdp", "ice" -> streamer?.handleSignal(id, m)
                     "cmd" -> command(id, m)
+                    "uid" -> m.optString("uid").takeIf { it.isNotBlank() }?.let { registerUid(id, it) }
                     "bye" -> break
                 }
             }
@@ -276,9 +306,9 @@ object CameraSession {
         refreshParents()
     }
 
-    private fun startStream(id: String, ch: SecureChannel) {
+    private fun startStream(id: String, ch: MsgChannel) {
         val s = streamer ?: return
-        s.connectPeer(id, emptyList<PeerConnection.IceServer>(), { m -> runCatching { ch.send(m) } }) { state ->
+        s.connectPeer(id, iceServers, { m -> runCatching { ch.send(m) } }) { state ->
             if (state == PeerConnection.PeerConnectionState.CONNECTED) streaming.add(id) else if (
                 state == PeerConnection.PeerConnectionState.FAILED || state == PeerConnection.PeerConnectionState.CLOSED) streaming.remove(id)
             refreshParents()
@@ -320,7 +350,10 @@ object CameraSession {
     fun stopSound() = synth.stop()
 
     fun revoke(parentId: String) {
+        val uid = prefs.parents().firstOrNull { it.id == parentId }?.uid.orEmpty()
+        if (uid.isNotBlank() && remote != null) scope?.launch { Remote.removeMember(prefs.deviceId, uid) }
         prefs.removeParent(parentId)
+        remote?.refresh(prefs.parents())
         clients.remove(parentId)?.let { runCatching { it.send(JSONObject().put("t", "revoked")) }; it.close() }
         streamer?.removePeer(parentId)
         refreshParents()
@@ -365,10 +398,10 @@ object CameraSession {
             .put("lowPower", u.lowPower)
     }
 
-    private fun sendState(ch: SecureChannel) = runCatching { ch.send(stateJson()) }
+    private fun sendState(ch: MsgChannel) = runCatching { ch.send(stateJson()) }
     private fun pushState() = broadcast(stateJson())
 
-    private fun sendBattery(ch: SecureChannel? = null) {
+    private fun sendBattery(ch: MsgChannel? = null) {
         if (!::appCtx.isInitialized) return
         val b = Battery.read(appCtx)
         _ui.update { it.copy(battery = b.percent, charging = b.charging) }
@@ -376,7 +409,7 @@ object CameraSession {
         if (ch != null) runCatching { ch.send(m) } else broadcast(m)
     }
 
-    private fun sendFamily(ch: SecureChannel) {
+    private fun sendFamily(ch: MsgChannel) {
         val arr = JSONArray()
         prefs.parents().forEach { p ->
             arr.put(JSONObject().put("id", p.id).put("name", p.name).put("added", p.addedAt).put("online", clients.containsKey(p.id)))
@@ -386,7 +419,18 @@ object CameraSession {
 
     private fun broadcast(m: JSONObject) {
         if (clients.isEmpty()) return
-        io.execute { clients.values.forEach { ch -> runCatching { ch.send(m) }.onFailure { ch.close() } } }
+        val isLvl = m.optString("t") == "lvl"
+        io.execute {
+            val now = System.currentTimeMillis()
+            clients.values.forEach { ch ->
+                // Por internet el nivel de sonido se envía cada 2 s para ahorrar datos.
+                if (isLvl && ch.isRemote) {
+                    if (now - (lastLvl[ch.peerId] ?: 0L) < 2000) return@forEach
+                    lastLvl[ch.peerId] = now
+                }
+                runCatching { ch.send(m) }.onFailure { ch.close() }
+            }
+        }
     }
 
     private fun refreshParents() {

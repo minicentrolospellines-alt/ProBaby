@@ -39,6 +39,7 @@ import androidx.compose.material.icons.rounded.Group
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.PowerSettingsNew
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Videocam
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -241,6 +242,8 @@ private fun Running(ui: cl.negociospyme.probaby.session.CameraUi, babyName: Stri
                     Spacer(Modifier.width(8.dp))
                     BatteryPill(ui.battery, ui.charging)
                     if (ui.nightActive) { Spacer(Modifier.width(8.dp)); Pill("Nocturno", look.accent, icon = Icons.Rounded.Bedtime) }
+                    val remoteOn by CameraSession.remoteOn.collectAsState()
+                    if (remoteOn) { Spacer(Modifier.width(8.dp)); Pill("Internet", Pastel.Ok, icon = Icons.Rounded.Public) }
                 }
             }
         }

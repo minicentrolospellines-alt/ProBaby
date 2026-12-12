@@ -35,19 +35,20 @@ class SecureChannel private constructor(
     private val input: DataInputStream,
     private val output: DataOutputStream,
     sessionKey: ByteArray,
-    val peerId: String,
-    val peerName: String,
+    override val peerId: String,
+    override val peerName: String,
     val mode: String,
-) {
+) : MsgChannel {
+    override val isRemote = false
     private val key = SecretKeySpec(sessionKey, "AES")
     private val rnd = SecureRandom()
-    @Volatile var closed = false
+    @Volatile override var closed = false
         private set
 
     val remoteAddress: String? get() = socket.inetAddress?.hostAddress
 
     @Synchronized
-    fun send(msg: JSONObject) {
+    override fun send(msg: JSONObject) {
         if (closed) throw IOException("closed")
         val iv = ByteArray(12).also { rnd.nextBytes(it) }
         val c = Cipher.getInstance("AES/GCM/NoPadding")
@@ -57,7 +58,7 @@ class SecureChannel private constructor(
     }
 
     /** Bloqueante. Lanza IOException al cerrarse o al expirar el timeout. */
-    fun receive(): JSONObject {
+    override fun receive(): JSONObject {
         val frame = readFrame(input)
         if (frame.size < 13) throw IOException("frame")
         val c = Cipher.getInstance("AES/GCM/NoPadding")
@@ -66,7 +67,7 @@ class SecureChannel private constructor(
         return JSONObject(String(pt, Charsets.UTF_8))
     }
 
-    fun close() {
+    override fun close() {
         closed = true
         runCatching { socket.close() }
     }

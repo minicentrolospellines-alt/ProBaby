@@ -58,6 +58,7 @@ object Pairing {
     suspend fun pair(context: Context, host: String, port: Int, cameraId: String, secret: String, viaQr: Boolean): PairedCamera =
         withContext(Dispatchers.IO) {
             val prefs = ProBabyApp.instance.prefs
+            val myUid = Remote.signIn(context) ?: ""
             var h = host; var p = port
             var sock = if (h.isNotBlank()) connectSocket(h, p) else null
             if (sock == null) {
@@ -85,7 +86,7 @@ object Pairing {
                 prefs.saveCamera(cam)
                 prefs.activeCameraId = cam.id
                 if (prefs.babyName.isBlank()) prefs.babyName = m.optString("baby", "")
-                runCatching { ch.send(JSONObject().put("t", "ok")) }
+                runCatching { ch.send(JSONObject().put("t", "ok").put("uid", myUid)) }
                 cam
             } finally {
                 ch.close()

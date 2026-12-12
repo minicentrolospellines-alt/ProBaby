@@ -4,6 +4,9 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// Firebase (conexión remota) se activa solo si existe app/google-services.json.
+if (file("google-services.json").exists()) apply(plugin = "com.google.gms.google-services")
+
 // Firma de publicación: se toma de variables de entorno (secretos de GitHub).
 // Si no existen, el build de release se firma con la clave de depuración (solo pruebas).
 val ksFile = System.getenv("PROBABY_KEYSTORE")
@@ -18,7 +21,7 @@ android {
         minSdk = 24
         targetSdk = 36
         versionCode = (System.getenv("PROBABY_VERSION_CODE") ?: "1").toInt()
-        versionName = "0.1.0"
+        versionName = "0.2.0"
         vectorDrawables { useSupportLibrary = true }
     }
 
@@ -41,7 +44,6 @@ android {
             signingConfig = if (hasReleaseKey) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
         }
         debug {
-            applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
         }
     }
@@ -75,6 +77,11 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.10.1")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.1")
     implementation("androidx.lifecycle:lifecycle-service:2.9.1")
+
+    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
+    implementation("com.google.firebase:firebase-auth")
+    implementation("com.google.firebase:firebase-database")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.2")
 
     implementation("com.google.zxing:core:3.5.3")
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
